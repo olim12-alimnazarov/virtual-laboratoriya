@@ -3,156 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual laboratoriya-Cho‘zishga sinash</title>
+<title>Virtual laboratoriyalar</title>
 <style>
-:root{--navy:#10243a;--blue:#1769aa;--cyan:#dff3ff;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dbe3ec;--green:#13845b;--orange:#c47b13}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial, sans-serif}
-header{background:linear-gradient(115deg,#10243a,#1769aa);color:white;padding:28px max(20px,calc((100% - 1120px)/2))}
-header small{letter-spacing:1.5px;text-transform:uppercase;opacity:.8}h1{font-size:clamp(25px,4vw,36px);margin:8px 0}header p{max-width:850px;margin:0;color:#e4eff8}
-main{max-width:1120px;margin:22px auto;padding:0 16px 40px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 4px 18px #10243a0a;margin-bottom:18px}
-h2{font-size:19px;margin:0 0 14px;color:var(--navy)}h3{font-size:16px;margin:12px 0 8px}.muted{color:var(--muted);font-size:13px}
-.machine{background:linear-gradient(#f8fbfe,#edf4fa);border:1px solid var(--line);border-radius:12px;padding:12px}
-.machine svg{display:block;width:100%;height:auto;max-height:300px}
-.control{margin:14px 0}.control label{display:flex;justify-content:space-between;gap:12px;font-weight:600}.control output{color:var(--blue);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--blue);margin-top:8px}
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#f2f7fb;border-radius:10px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
-.stage{display:inline-block;background:#e7f4ee;color:#126747;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:700}
-canvas{width:100%;height:290px;border:1px solid var(--line);border-radius:10px;background:#fff}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:right}th:first-child,td:first-child{text-align:center}th{background:#f3f7fa;color:#334155}
-button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 16px;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:#23384d}button:hover{filter:brightness(.96)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-.question{padding:13px 0;border-bottom:1px solid var(--line)}.question:last-child{border:0}.question label{display:block;margin:7px 0;font-size:14px}.result{font-weight:700;margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:15px}.metrics{grid-template-columns:1fr 1fr}canvas{height:250px}}
-@media print{body{background:white}.no-print,header .muted{display:none!important}.card{box-shadow:none;break-inside:avoid}main{max-width:none}.layout{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#102b50,#176b87);
+ color:white;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ padding:25px
+}
+.container{max-width:850px;width:100%;text-align:center}
+h1{font-size:34px;margin-bottom:10px}
+p{color:#d9e9f5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:40px}
+.card{
+ background:white;color:#173653;border-radius:18px;
+ padding:35px 20px;text-decoration:none;
+ transition:.25s;box-shadow:0 8px 25px #0003
+}
+.card:hover{transform:translateY(-7px)}
+.icon{font-size:55px}
+.card h2{margin:15px 0 8px}
+.card p{color:#52677b}
+footer{margin-top:45px;color:#c5d9e8;font-size:14px}
 </style>
 </head>
 <body>
-<header>
- <small>Fan: Texnik mexanika · Virtual laboratoriya</small>
- <h1>Mavzu: Cho‘zishga sinash va cho‘zilish diagrammasini qurish</h1>
-<h1>Muallif: p.f.f.d. (PhD)., dotsent Alimnazarov Olim</h1>
- <p>Po‘lat namunaning cho‘zilish jarayonini modellashtiring, kuchlanish va nisbiy deformatsiyani hisoblang hamda σ–ε diagrammasini tahlil qiling.</p>
-</header>
-<main>
- <div class="layout">
-  <section class="card">
-   <h2>1. Sinov mashinasi</h2>
-   <div class="machine">
-    <svg viewBox="0 0 460 310" role="img" aria-label="Cho‘zish sinov mashinasi tasviri">
-     <defs><linearGradient id="metal" x2="1"><stop stop-color="#aebdca"/><stop offset=".5" stop-color="#eef3f7"/><stop offset="1" stop-color="#9aaab8"/></linearGradient></defs>
-     <rect x="78" y="12" width="304" height="18" rx="4" fill="#263f56"/>
-     <rect x="92" y="30" width="18" height="245" fill="url(#metal)" stroke="#8293a1"/>
-     <rect x="350" y="30" width="18" height="245" fill="url(#metal)" stroke="#8293a1"/>
-     <rect x="78" y="274" width="304" height="18" rx="4" fill="#263f56"/>
-     <rect x="165" y="48" width="130" height="20" rx="3" fill="#526d83"/>
-     <rect x="199" y="68" width="62" height="38" rx="4" fill="#748b9d"/>
-     <path d="M220 106 L220 130 L240 130 L240 106" fill="#435c70"/>
-     <rect x="205" y="130" width="50" height="20" rx="3" fill="#526d83"/>
-     <g id="specimen">
-      <path d="M220 150 L220 168 L224 174 L224 222 L220 228 L220 246 L240 246 L240 228 L236 222 L236 174 L240 168 L240 150Z" fill="#b5c7d5" stroke="#526b80" stroke-width="2"/>
-     </g>
-     <rect x="205" y="246" width="50" height="20" rx="3" fill="#526d83"/>
-     <rect x="199" y="266" width="62" height="8" fill="#748b9d"/>
-     <text x="230" y="304" text-anchor="middle" font-size="11" fill="#53687b">Namunani cho‘zish qurilmasi</text>
-     <text x="20" y="25" font-size="11" fill="#53687b">Yuqori traversa</text><path d="M105 27 L150 27" stroke="#8293a1"/>
-     <text x="20" y="288" font-size="11" fill="#53687b">Pastki traversa</text><path d="M110 284 L150 284" stroke="#8293a1"/>
-    </svg>
-   </div>
-   <p class="muted">Namuna uzayishi o‘zgarganda sinov jarayoni va hisoblangan qiymatlar yangilanadi.</p>
-   <div class="control"><label for="length">Boshlang‘ich uzunlik L₀ <output id="lengthOut">100 mm</output></label><input id="length" type="range" min="50" max="200" step="10" value="100"></div>
-   <div class="control"><label for="area">Boshlang‘ich kesim yuzasi A₀ <output id="areaOut">50 mm²</output></label><input id="area" type="range" min="10" max="100" step="5" value="50"></div>
-   <div class="control"><label for="extension">Namuna uzayishi ΔL <output id="extensionOut">0.5 mm</output></label><input id="extension" type="range" min="0" max="30" step="0.1" value="0.5"></div>
-   <div class="actions no-print"><button id="record">Natijani jadvalga qo‘shish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
-  </section>
-  <section class="card">
-   <h2>2. Hisoblash natijalari</h2>
-   <div class="metrics">
-    <div class="metric"><span>Cho‘zuvchi kuch F</span><strong id="force">12500 N</strong></div>
-    <div class="metric"><span>Normal kuchlanish σ</span><strong id="stress">250.0 MPa</strong></div>
-    <div class="metric"><span>Nisbiy deformatsiya ε</span><strong id="strain">0.500 %</strong></div>
-    <div class="metric"><span>Elastiklik moduli E*</span><strong id="modulus">50.0 GPa</strong></div>
-   </div>
-   <h3>Joriy deformatsiya bosqichi</h3><span class="stage" id="stage">Oquvchanlik sohasi</span>
-   <p class="muted" id="stageText">Materialda plastik deformatsiya boshlanishi mumkin.</p>
-   <h3>Hisoblash formulalari</h3>
-   <p><b>Normal kuchlanish:</b> σ = F / A₀</p>
-   <p><b>Nisbiy deformatsiya:</b> ε = ΔL / L₀ × 100%</p>
-   <p><b>Elastiklik moduli:</b> E = σ / (ε/100)</p>
-   <p class="muted">* E qiymati faqat elastik sohada fizik ma’noda elastiklik modulini ifodalaydi. Plastik sohada bu nisbat haqiqiy elastiklik moduli emas.</p>
-  </section>
- </div>
- <section class="card">
-  <h2>3. Cho‘zilish diagrammasi (σ–ε)</h2>
-  <canvas id="chart" width="1000" height="430"></canvas>
-  <p class="muted">Gorizontal o‘q — nisbiy deformatsiya ε (%); vertikal o‘q — normal kuchlanish σ (MPa). Ko‘k chiziq shartli po‘lat modelini, qizil nuqta joriy tajriba holatini ko‘rsatadi.</p>
- </section>
- <section class="card">
-  <h2>4. Tajriba natijalari jadvali</h2>
-  <div style="overflow-x:auto"><table><thead><tr><th>№</th><th>ΔL (mm)</th><th>F (N)</th><th>σ (MPa)</th><th>ε (%)</th></tr></thead><tbody id="results"><tr><td colspan="5" style="text-align:center;color:#64748b">Hozircha natijalar kiritilmagan. “Natijani jadvalga qo‘shish” tugmasini bosing.</td></tr></tbody></table></div>
-  <div class="actions no-print"><button class="secondary" id="clearTable">Jadvalni tozalash</button><button class="secondary" id="print">Hisobotni chop etish / PDF</button></div>
- </section>
- <section class="card">
-  <h2>5. Nazorat savollari</h2>
-  <div id="quiz"></div>
-  <div class="actions no-print"><button id="checkQuiz">Javoblarni tekshirish</button><button class="secondary" id="retryQuiz">Qayta ishlash</button></div>
-  <div class="result" id="quizResult" aria-live="polite"></div>
- </section>
- <section class="card">
-  <h2>6. Laboratoriya ishini bajarish tartibi</h2>
-  <ol>
-   <li>Namunaning boshlang‘ich uzunligi va kesim yuzasini belgilang.</li>
-   <li>Uzayish qiymatini asta-sekin oshiring.</li>
-   <li>Har bir bosqichda kuchlanish va nisbiy deformatsiyani kuzating.</li>
-   <li>“Natijani jadvalga qo‘shish” tugmasi orqali o‘lchovlarni qayd eting.</li>
-   <li>σ–ε diagrammasini tahlil qilib, elastik va plastik sohalarni farqlang.</li>
-   <li>Natijalar asosida xulosa yozing.</li>
-  </ol>
-  <h3>Asosiy nazariy tushunchalar</h3>
-  <p><b>Elastik deformatsiya</b> — yuk olib tashlanganda namunaning dastlabki shakliga qaytishi. <b>Plastik deformatsiya</b> — yuk olib tashlangandan keyin ham saqlanib qoladigan deformatsiya. <b>Oquvchanlik</b> — kuchlanish deyarli o‘zgarmagan holda deformatsiya ortishi mumkin bo‘lgan soha.</p>
-  <p class="muted">Eslatma: diagramma o‘quv maqsadidagi shartli po‘lat modeli asosida qurilgan. U haqiqiy material sinovi yoki standart laboratoriya o‘lchovlarini almashtirmaydi. Hisoblashda kuchlanish MPa, kuch N, yuzasi mm² birliklarida olinadi.</p>
- </section>
- <footer>Virtual laboratoriya · Texnik mexanika · O‘quv simulyatori</footer>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const length=$('length'), area=$('area'), extension=$('extension');
-const data=[], qs=[
- ['Cho‘zilishga sinashdan asosiy maqsad nima?',['Materialning mexanik xususiyatlarini aniqlash','Material rangini aniqlash','Material massasini aniqlash'],0],
- ['Normal kuchlanish qanday formula bilan aniqlanadi?',['σ = F/A₀','ε = ΔL/L₀','F = m·g'],0],
- ['Elastik deformatsiya nima?',['Materialning butunlay uzilishi','Kuch olib tashlanganda dastlabki shakliga qaytishi','Faqat hajmning o‘zgarishi'],1],
- ['Guk qonuni nimani ifodalaydi?',['Kuch va massa bog‘liqligini','Elastik sohada kuchlanish va deformatsiya orasidagi bog‘lanishni','Material zichligini'],1],
- ['Cho‘zilish diagrammasining gorizontal o‘qida nima joylashadi?',['Normal kuchlanish','Nisbiy deformatsiya','Cho‘zuvchi kuch'],1]
-];
-function model(e){if(e<=0)return 0;if(e<=.125)return 2000*e;if(e<=2)return 250;if(e<=15)return 250+(e-2)*150/13;if(e<=30)return 400-(e-15)*50/15;return 350;}
-function calc(){let L=+length.value,A=+area.value,d=+extension.value,e=d/L*100,s=model(e),F=s*A;
- $('lengthOut').textContent=L+' mm';$('areaOut').textContent=A+' mm²';$('extensionOut').textContent=d.toFixed(1)+' mm';
- $('force').textContent=Math.round(F).toLocaleString('uz-UZ')+' N';$('stress').textContent=s.toFixed(1)+' MPa';$('strain').textContent=e.toFixed(3)+' %';
- $('modulus').textContent=(e>0?s/(e/100)/1000:200).toFixed(1)+' GPa';
- let stage,desc;if(e<=.125){stage='Elastik deformatsiya';desc='Kuchlanish va deformatsiya taxminan proporsional. Yuk olib tashlansa, namuna tiklanadi.'}
- else if(e<=2){stage='Oquvchanlik sohasi';desc='Materialda plastik deformatsiya boshlanishi mumkin.'}
- else if(e<=15){stage='Mustahkamlanish sohasi';desc='Plastik deformatsiya ortishi bilan kuchlanish ham ortadi.'}
- else{stage='Bo‘yincha hosil bo‘lishi';desc='Namunaning mahalliy ingichkalashishi va uzilishga yaqinlashishi shartli ravishda ifodalangan.'}
- $('stage').textContent=stage;$('stageText').textContent=desc;draw(e,s);
-}
-function draw(e,s){const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height,p={l:70,r:25,t:25,b:58},pw=w-p.l-p.r,ph=h-p.t-p.b;
- ctx.clearRect(0,0,w,h);ctx.font='15px Arial';ctx.strokeStyle='#e3eaf0';ctx.fillStyle='#536579';ctx.lineWidth=1;
- for(let x=0;x<=30;x+=5){let X=p.l+x/30*pw;ctx.beginPath();ctx.moveTo(X,p.t);ctx.lineTo(X,p.t+ph);ctx.stroke();ctx.fillText(x,X-5,h-27)}
- for(let y=0;y<=450;y+=50){let Y=p.t+ph-y/450*ph;ctx.beginPath();ctx.moveTo(p.l,Y);ctx.lineTo(p.l+pw,Y);ctx.stroke();ctx.fillText(y,p.l-43,Y+5)}
- ctx.strokeStyle='#33485c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,p.t+ph);ctx.lineTo(p.l+pw,p.t+ph);ctx.stroke();
- ctx.fillStyle='#26394c';ctx.font='bold 16px Arial';ctx.fillText('σ (MPa)',12,20);ctx.fillText('ε (%)',p.l+pw/2-20,h-5);
- ctx.strokeStyle='#1769aa';ctx.lineWidth=4;ctx.beginPath();for(let x=0;x<=30;x+=.15){let X=p.l+x/30*pw,Y=p.t+ph-model(x)/450*ph;x===0?ctx.moveTo(X,Y):ctx.lineTo(X,Y)}ctx.stroke();
- let X=p.l+Math.min(e,30)/30*pw,Y=p.t+ph-s/450*ph;ctx.fillStyle='#d94b43';ctx.beginPath();ctx.arc(X,Y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
-}
-function renderTable(){let body=$('results');if(!data.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">Hozircha natijalar kiritilmagan.</td></tr>';return}
- body.innerHTML=data.map((r,i)=>`<tr><td>${i+1}</td><td>${r.d.toFixed(1)}</td><td>${r.f.toFixed(0)}</td><td>${r.s.toFixed(1)}</td><td>${r.e.toFixed(3)}</td></tr>`).join('')}
-[length,area,extension].forEach(el=>el.addEventListener('input',calc));
-$('record').onclick=()=>{let L=+length.value,A=+area.value,d=+extension.value,e=d/L*100,s=model(e);data.push({d,f:s*A,s,e});renderTable()};
-$('reset').onclick=()=>{length.value=100;area.value=50;extension.value=.5;calc()};
-$('clearTable').onclick=()=>{data.length=0;renderTable()};
-$('print').onclick=()=>window.print();
-$('quiz').innerHTML=qs.map((q,i)=>`<div class="question"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div id="feedback${i}" class="muted"></div></div>`).join('');
-$('checkQuiz').onclick=()=>{let score=0,answered=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),f=$('feedback'+i);if(v){answered++;if(+v.value===q[2]){score++;f.textContent='To‘g‘ri';f.style.color='#13845b'}else{f.textContent='Noto‘g‘ri. To‘g‘ri javob: '+q[1][q[2]];f.style.color='#bd4545'}}else{f.textContent='Javob tanlanmagan';f.style.color='#bd4545'}});$('quizResult').textContent=`Natija: ${score} / 5 ta to‘g‘ri javob (${answered} ta javob belgilangan).`};
-$('retryQuiz').onclick=()=>{document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);qs.forEach((q,i)=>$('feedback'+i).textContent='');$('quizResult').textContent=''};
-calc();
-</script>
-</body></html>
+<div class="container">
+<h1>VIRTUAL LABORATORIYALAR</h1>
+<p>Termiz davlat pedagogika instituti</p>
+<p>Fanlardan virtual laboratoriya mashg‘ulotlari platformasi</p>
+
+<div class="cards">
+<a class="card" href="texnik-mexanika/index.html">
+<div class="icon">⚙️</div>
+<h2>Texnik mexanika</h2>
+<p>5 ta virtual laboratoriya mashg‘uloti</p>
+</a>
+
+<a class="card" href="robototexnika/index.html">
+<div class="icon">🤖</div>
+<h2>Robototexnika</h2>
+<p>5 ta virtual laboratoriya mashg‘uloti</p>
+</a>
+</div>
+
+<footer>Virtual ta’lim platformasi © 2026</footer>
+</div>
+</body>
+</html>
