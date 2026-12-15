@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual laboratoriya — Balkani egilishga sinash</title>
+<style>
+:root{--navy:#153650;--blue:#1769aa;--pale:#eaf4fb;--ink:#243746;--muted:#64798a;--line:#d9e3ea;--bg:#f3f7fa;--orange:#d88725;--green:#18845c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#102d45,#1769aa);color:white;padding:25px max(18px,calc((100% - 1180px)/2))}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;color:#e4f1fa}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.layout{display:grid;grid-template-columns:340px 1fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #173b550c}
+h2{font-size:18px;color:var(--navy);margin:0 0 13px}h3{font-size:15px;color:var(--navy);margin:17px 0 7px}
+label{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin:13px 0 5px}.val{color:var(--blue);font-weight:700}
+input[type=range],select{width:100%;accent-color:var(--blue)}select{padding:9px;border:1px solid var(--line);border-radius:8px;background:white}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:var(--pale);border-radius:10px;padding:11px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;color:var(--navy);font-size:19px;margin-top:2px}
+canvas{width:100%;height:280px;border:1px solid var(--line);border-radius:10px;background:white}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.alt{background:#e8eff5;color:var(--navy)}
+.formula{background:#f2f7fa;border-radius:8px;padding:11px;font-family:Georgia,serif;line-height:1.9}
+.note{background:#fff8e8;border-left:4px solid #e1a02b;border-radius:7px;padding:11px 13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f0f6fa;color:var(--navy)}
+small,.muted{color:var(--muted)}ol{padding-left:22px}footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white}.card{box-shadow:none;break-inside:avoid}button,.actions{display:none}header{background:#153650!important;print-color-adjust:exact}}
+</style></head>
+<body>
+<header><h1>VIRTUAL LABORATORIYA</h1><p><b>Fan: Texnik mexanika</b> · Muallif: p.f.f.d. (PhD)., Olim Alimnazarov Mavzu: Ikkita tayanchda erkin yotuvchi balkani sinash misolida egilish nazariyasini tajriba yo‘li bilan tekshirish.</p></header>
+<main>
+<div class="layout">
+<aside>
+<section class="card">
+<h2>Sinov parametrlarini sozlash</h2>
+<label for="material">Balk materiali</label><select id="material"><option value="steel">Po‘lat (E = 200 GPa)</option><option value="wood">Yog‘och (E = 10 GPa)</option><option value="al">Alyuminiy (E = 70 GPa)</option></select>
+<label for="L">Balk uzunligi, L <span class="val" id="Lv">1000 mm</span></label><input id="L" type="range" min="500" max="2000" step="50" value="1000">
+<label for="b">Kesim eni, b <span class="val" id="bv">30 mm</span></label><input id="b" type="range" min="10" max="60" step="1" value="30">
+<label for="h">Kesim balandligi, h <span class="val" id="hv">50 mm</span></label><input id="h" type="range" min="10" max="100" step="1" value="50">
+<label for="P">Markaziy yuk, P <span class="val" id="Pv">100 N</span></label><input id="P" type="range" min="10" max="1000" step="10" value="100">
+<label for="meas">Tajriba o‘lchovi δ<sub>taj</sub> <span class="val" id="measV">3.20 mm</span></label><input id="meas" type="range" min="0" max="20" step="0.05" value="3.2">
+<p class="muted">Tajriba o‘lchovi indikator yoki egilish o‘lchagichdan olingan qiymat sifatida kiritiladi.</p>
+<div class="actions"><button id="add">Natijani jadvalga qo‘shish</button><button class="alt" id="reset">Qayta boshlash</button></div>
+</section>
+<section class="card"><h2>Sinov ketma-ketligi</h2><ol><li>Balk materialini va geometrik o‘lchamlarini tanlang.</li><li>Balkani ikki tayanchga joylashtiring.</li><li>Markazga jamlangan yuk qo‘ying.</li><li>O‘rtadagi egilishni indikator bilan o‘lchang.</li><li>Nazariy qiymat bilan tajriba natijasini taqqoslang.</li><li>Yukni o‘zgartirib, bir nechta o‘lchov bajaring.</li></ol></section>
+</aside>
+<div>
+<section class="card"><h2>Hisoblangan natijalar</h2><div class="metrics">
+<div class="metric"><span>Kesim inertsiya momenti I</span><strong id="I">—</strong><small>mm⁴</small></div>
+<div class="metric"><span>Tayanch reaksiyasi Rₐ = Rᵦ</span><strong id="R">—</strong><small>N</small></div>
+<div class="metric"><span>Maksimal egilish momenti Mmax</span><strong id="M">—</strong><small>N·m</small></div>
+<div class="metric"><span>Nazariy egilish δnaz</span><strong id="dn">—</strong><small>mm</small></div>
+<div class="metric"><span>Tajriba egilishi δtaj</span><strong id="dt">—</strong><small>mm</small></div>
+<div class="metric"><span>Nisbiy farq</span><strong id="err">—</strong><small>%</small></div>
+<div class="metric"><span>Maksimal normal kuchlanish σmax</span><strong id="stress">—</strong><small>MPa</small></div>
+<div class="metric"><span>Elastiklik moduli E</span><strong id="E">—</strong><small>GPa</small></div>
+<div class="metric"><span>O‘lchov bahosi</span><strong id="status">—</strong><small>nazariya bilan</small></div>
+</div><p class="muted" id="comment"></p></section>
+<section class="card"><h2>Balk sxemasi va egilish shakli</h2><canvas id="beam" width="900" height="280"></canvas><small>Chizma sxematik. Egilish shakli ko‘rgazmalilik uchun kattalashtirib ko‘rsatiladi.</small></section>
+<section class="card"><h2>Egilish diagrammasi</h2><canvas id="diagram" width="900" height="280"></canvas><small>Yuqoridagi egilish grafigida δ(x), pastdagi epyurada M(x) ko‘rsatiladi.</small></section>
+<section class="card"><h2>Tajriba natijalari jadvali</h2><table><thead><tr><th>№</th><th>P (N)</th><th>δnaz (mm)</th><th>δtaj (mm)</th><th>Farq (%)</th><th>σmax (MPa)</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="muted">Hozircha natija kiritilmagan.</td></tr></tbody></table><div class="actions"><button class="alt" id="print">Chop etish / PDF</button></div></section>
+</div></div>
+<section class="card">
+<h2>Nazariy asos va formulalar</h2>
+<p>Ikki tayanchda erkin yotuvchi, o‘rtasiga jamlangan kuch qo‘yilgan prizmatik balkada egilish nazariyasiga ko‘ra tayanch reaksiyalari teng bo‘ladi. Balkning eng katta egilishi o‘rtada yuzaga keladi.</p>
+<div class="formula">
+I = bh³/12 &nbsp; (to‘g‘ri to‘rtburchak kesim uchun)<br>
+Rₐ = Rᵦ = P/2<br>
+M<sub>max</sub> = PL/4<br>
+δ<sub>naz</sub> = PL³/(48EI)<br>
+σ<sub>max</sub> = M<sub>max</sub>·(h/2)/I
+</div>
+<p>Bu yerda P — markaziy yuk (N), L — tayanchlar oralig‘i (mm), E — elastiklik moduli (N/mm²), I — kesimning inertsiya momenti (mm⁴), δ — o‘rtadagi vertikal egilish (mm).</p>
+<div class="note"><b>Taqqoslash:</b> ε = |δtaj − δnaz| / δnaz × 100%. Tajriba va nazariya qiymatlari orasidagi farq tayanchlarning ideal emasligi, o‘lchash xatosi, material xususiyatlari va yukning aniq markazga tushmasligi bilan bog‘liq bo‘lishi mumkin. Virtual tajribada δtaj qiymati alohida kiritiladi; u avtomatik ravishda nazariy qiymatga tenglashtirilmaydi.</div>
+<h3>Laboratoriya ishining maqsadi</h3><p>Ikki tayanchda erkin yotuvchi balkani markaziy jamlangan yuk bilan egib, egilish nazariyasining asosiy bog‘lanishlarini tajriba natijalari orqali tekshirish; nazariy va o‘lchangan egilish qiymatlarini taqqoslash.</p>
+<h3>Nazorat savollari</h3><ol><li>Erkin yotuvchi balkada tayanch reaksiyalari qanday aniqlanadi?</li><li>To‘g‘ri to‘rtburchak kesim uchun inertsiya momenti qanday hisoblanadi?</li><li>Nima sababdan egilish balandlikning kubiga bog‘liq?</li><li>Markaziy yuk ta’sirida maksimal egilish qayerda hosil bo‘ladi?</li><li>Nazariy va tajriba natijalari o‘rtasidagi farqning asosiy sabablari nimalar?</li></ol>
+</section></main><footer>Virtual laboratoriya · Texnik mexanika</footer>
+<script>
+const $=id=>document.getElementById(id);let records=[];
+function calc(){
+ let L=+$('L').value,b=+$('b').value,h=+$('h').value,P=+$('P').value,dt=+$('meas').value;
+ let E=({steel:200000,wood:10000,al:70000})[$('material').value],I=b*Math.pow(h,3)/12;
+ let delta=P*Math.pow(L,3)/(48*E*I),M=P*L/4,stress=M*(h/2)/I,err=delta?Math.abs(dt-delta)/delta*100:0;
+ $('Lv').textContent=L+' mm';$('bv').textContent=b+' mm';$('hv').textContent=h+' mm';$('Pv').textContent=P+' N';$('measV').textContent=dt.toFixed(2)+' mm';
+ $('I').textContent=I.toFixed(0);$('R').textContent=(P/2).toFixed(1);$('M').textContent=(M/1000).toFixed(2);$('dn').textContent=delta.toFixed(3);$('dt').textContent=dt.toFixed(2);$('err').textContent=err.toFixed(1);$('stress').textContent=stress.toFixed(2);$('E').textContent=(E/1000).toFixed(0);
+ $('status').textContent=err<=5?'Mos':err<=10?'Yaqin':'Farq bor';
+ $('comment').textContent=err<=5?'Tajriba qiymati nazariy qiymatga 5% doirasida yaqin.': 'Farq '+err.toFixed(1)+'%. O‘lchov, tayanch holati, yukning joylashuvi va material parametrlarini tekshiring.';
+ drawBeam(L,delta);drawDiagram(L,P,delta);return {P,delta,dt,err,stress};
+}
+function drawBeam(L,d){
+ let c=$('beam'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+ let left=100,right=800,y=100,mid=(left+right)/2,scale=Math.min(95/Math.max(d,.1),35);
+ x.strokeStyle='#263e50';x.lineWidth=5;x.beginPath();x.moveTo(left,y);x.lineTo(right,y);x.stroke();
+ x.fillStyle='#1769aa';[[left,y],[right,y]].forEach(([a,b])=>{x.beginPath();x.moveTo(a,b+8);x.lineTo(a-18,b+38);x.lineTo(a+18,b+38);x.closePath();x.fill();});
+ x.strokeStyle='#d88725';x.lineWidth=4;x.beginPath();for(let i=0;i<=100;i++){let t=i/100,xx=left+(right-left)*t,yy=y+4*d*scale*t*(1-t);i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke();
+ x.strokeStyle='#16845c';x.lineWidth=2;x.beginPath();x.moveTo(mid,25);x.lineTo(mid,75);x.stroke();x.fillStyle='#16845c';x.beginPath();x.moveTo(mid,80);x.lineTo(mid-8,66);x.lineTo(mid+8,66);x.fill();
+ x.fillStyle='#243746';x.font='16px Arial';x.fillText('P',mid+12,35);x.fillText('A',left-5,160);x.fillText('B',right-5,160);x.fillText('L = '+L+' mm',mid-40,205);x.fillText('Maksimal egilish — o‘rta kesimda',mid-145,245);
+}
+function drawDiagram(L,P,d){
+ let c=$('diagram'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+ const left=70,right=850,mid=(left+right)/2;
+ x.strokeStyle='#dce5ec';for(let i=0;i<6;i++){let yy=20+i*42;x.beginPath();x.moveTo(left,yy);x.lineTo(right,yy);x.stroke();}
+ x.fillStyle='#243746';x.font='14px Arial';x.fillText('Egilish δ(x)',left,16);
+ let scale=Math.min(95/Math.max(d,.1),35);x.strokeStyle='#1769aa';x.lineWidth=2.5;x.beginPath();
+ for(let i=0;i<=100;i++){let t=i/100,xx=left+(right-left)*t,yy=48+4*d*scale*t*(1-t);i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke();
+ x.fillText('Epyura M(x)',left,165);let base=240,amp=55;x.strokeStyle='#d88725';x.lineWidth=2;x.beginPath();x.moveTo(left,base);x.lineTo(mid,base-amp);x.lineTo(right,base);x.stroke();x.fillStyle='#d88725';x.fillText('Mmax = '+(P*L/4/1000).toFixed(2)+' N·m',mid+12,base-amp-8);
+ x.strokeStyle='#7d8f9d';x.beginPath();x.moveTo(left,base);x.lineTo(right,base);x.stroke();
+}
+function render(){ $('rows').innerHTML=records.length?records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.P}</td><td>${r.delta.toFixed(3)}</td><td>${r.dt.toFixed(2)}</td><td>${r.err.toFixed(1)}</td><td>${r.stress.toFixed(2)}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">Hozircha natija kiritilmagan.</td></tr>'; }
+['material','L','b','h','P','meas'].forEach(id=>$(id).addEventListener('input',calc));
+$('add').onclick=()=>{records.push(calc());render();};
+$('reset').onclick=()=>{records=[];$('material').value='steel';$('L').value=1000;$('b').value=30;$('h').value=50;$('P').value=100;$('meas').value=3.2;render();calc();};
+$('print').onclick=()=>window.print();calc();
+</script></body></html>

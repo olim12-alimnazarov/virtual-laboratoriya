@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual laboratoriya — Materiallarni siqilishga sinash</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dbe3ec;--green:#13845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(115deg,#10243a,#1769aa);color:#fff;padding:27px max(20px,calc((100% - 1120px)/2))}
+header small{text-transform:uppercase;letter-spacing:1.3px;opacity:.8}h1{font-size:clamp(24px,4vw,35px);margin:8px 0}header p{max-width:900px;color:#e4eff8;margin:0}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 4px 18px #10243a0a;margin-bottom:18px}
+h2{font-size:19px;color:var(--navy);margin:0 0 13px}h3{font-size:16px;margin:13px 0 7px}.muted{color:var(--muted);font-size:13px}
+.control{margin:14px 0}.control label{display:flex;justify-content:space-between;gap:10px;font-weight:600}.control output{color:var(--blue)}
+input[type=range],select{width:100%;accent-color:var(--blue);margin-top:8px}select{padding:10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f2f7fb;padding:12px;border-radius:10px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:21px;color:var(--navy);font-variant-numeric:tabular-nums}
+button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:#23384d}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.machine{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:10px}.machine svg{width:100%;height:auto;display:block}
+canvas{width:100%;height:285px;border:1px solid var(--line);border-radius:10px;background:white}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:center}th{background:#f3f7fa}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#e8f2fb;color:#185d91;font-weight:700;font-size:12px}
+.question{padding:12px 0;border-bottom:1px solid var(--line)}.question label{display:block;margin:7px 0;font-size:14px}.result{font-weight:700;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:15px}canvas{height:240px}}
+@media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}.grid{grid-template-columns:1fr 1fr}main{max-width:none}}
+</style></head>
+<body>
+<header><small>Fan: Texnik mexanika · Materiallar qarshiligi</small>
+<h1>Mavzu: Po‘lat, cho‘yan, plastmassa va yog‘ochni siqilishga sinash</h1>
+<h1>Muallif: p.f.f.d. (PhD)., Alimnazarov Olim</h1>
+<p>Turli material namunalarini siquvchi kuch ta’sirida sinashni modellashtiring. Normal kuchlanish, nisbiy qisqarish va siqilish diagrammasini kuzating hamda materiallarning xulqini taqqoslang.</p></header>
+<main>
+<div class="grid">
+<section class="card">
+<h2>1. Siqish sinov mashinasi</h2>
+<div class="machine">
+<svg viewBox="0 0 500 300" role="img" aria-label="Siqishga sinash pressi va namuna">
+<defs><linearGradient id="steel" x2="1"><stop stop-color="#9baebe"/><stop offset=".5" stop-color="#e6edf2"/><stop offset="1" stop-color="#91a5b5"/></linearGradient></defs>
+<rect x="65" y="12" width="370" height="17" rx="3" fill="#304b63"/><rect x="82" y="29" width="16" height="235" fill="url(#steel)" stroke="#8293a1"/><rect x="402" y="29" width="16" height="235" fill="url(#steel)" stroke="#8293a1"/><rect x="65" y="264" width="370" height="17" rx="3" fill="#304b63"/>
+<rect x="175" y="44" width="150" height="24" rx="3" fill="#526d83"/><rect x="205" y="68" width="90" height="24" fill="#748b9d"/>
+<path d="M250 8V42 M241 31L250 42L259 31" stroke="#d94b43" stroke-width="3" fill="none"/><text x="268" y="20" font-size="13" fill="#bd4545">F</text>
+<rect id="specimen" x="215" y="150" width="70" height="92" rx="3" fill="#b7c9d7" stroke="#526b80" stroke-width="2"/>
+<rect x="185" y="242" width="130" height="14" rx="2" fill="#526d83"/><rect x="185" y="93" width="130" height="14" rx="2" fill="#526d83"/>
+<path d="M250 111V132 M244 126L250 133L256 126" stroke="#1769aa" stroke-width="2" fill="none"/>
+<text x="18" y="155" font-size="12" fill="#53687b">Siquvchi</text><text x="18" y="170" font-size="12" fill="#53687b">namuna</text>
+<text x="250" y="294" text-anchor="middle" font-size="11" fill="#53687b">Universal siqish sinov pressi — sxematik ko‘rinish</text>
+</svg></div>
+<p class="muted">Material turini tanlang, namuna o‘lchamlarini va siquvchi kuchni o‘zgartiring. Model o‘quv maqsadida soddalashtirilgan.</p>
+<div class="control"><label for="material">Sinalayotgan material</label><select id="material"><option value="steel">Po‘lat</option><option value="cast">Cho‘yan</option><option value="plastic">Plastmassa (qattiq polimer modeli)</option><option value="wood">Yog‘och (tolalar bo‘ylab)</option></select></div>
+<div class="control"><label for="height">Namunaning boshlang‘ich balandligi h₀ <output id="heightOut">50 mm</output></label><input id="height" type="range" min="20" max="100" step="5" value="50"></div>
+<div class="control"><label for="side">Kesim yuzasi A₀ <output id="sideOut">100 mm²</output></label><input id="side" type="range" min="25" max="400" step="25" value="100"></div>
+<div class="control"><label for="load">Siquvchi kuch F <output id="loadOut">10 000 N</output></label><input id="load" type="range" min="0" max="100000" step="1000" value="10000"></div>
+<div class="actions no-print"><button id="record">Natijani jadvalga qo‘shish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
+</section>
+<section class="card">
+<h2>2. Hisoblash natijalari</h2>
+<div class="metrics">
+<div class="metric"><span>Normal kuchlanish σ</span><strong id="stress">100.0 MPa</strong></div>
+<div class="metric"><span>Nisbiy qisqarish ε</span><strong id="strain">0.050 %</strong></div>
+<div class="metric"><span>Mutlaq qisqarish Δh</span><strong id="delta">0.025 mm</strong></div>
+<div class="metric"><span>Joriy balandlik h₁</span><strong id="h1">49.975 mm</strong></div>
+<div class="metric"><span>Model elastiklik moduli E</span><strong id="E">200 GPa</strong></div>
+<div class="metric"><span>Modeldagi siqilish chegarasi</span><strong id="limit">250 MPa</strong></div>
+</div>
+<h3>Materialning holati</h3><span class="tag" id="state">Elastik siqilish</span>
+<p class="muted" id="explain">Kuchlanish materialning shartli elastik chegarasidan past.</p>
+<h3>Hisoblash formulalari</h3>
+<p><b>Normal kuchlanish:</b> σ = F / A₀</p>
+<p><b>Nisbiy qisqarish:</b> ε = Δh / h₀</p>
+<p><b>Elastik sohada:</b> ε = σ / E</p>
+<p class="muted">Siqilish kuchlanishi va qisqarish modul qiymatlari musbat kattalik sifatida berilgan.</p>
+</section></div>
+<section class="card">
+<h2>3. Materiallarning siqilish diagrammalari</h2>
+<canvas id="chart" width="1000" height="410"></canvas>
+<p class="muted">Diagrammada har bir material uchun shartli σ–ε egri chizig‘i beriladi. Tanlangan materialning egri chizig‘i qalinroq ko‘rsatiladi. Bu egri chiziqlar ma’lumotnoma sinov protokoli emas, balki materiallar xulqini tushuntiruvchi o‘quv modeli.</p>
+</section>
+<section class="card">
+<h2>4. Materiallarning xususiyatlarini taqqoslash</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>Material</th><th>Model E (GPa)</th><th>Model chegaraviy kuchlanish (MPa)</th><th>Siqilishdagi xulq</th></tr></thead><tbody>
+<tr><td>Po‘lat</td><td>200</td><td>250</td><td>Elastik, keyin plastik deformatsiya</td></tr>
+<tr><td>Cho‘yan</td><td>110</td><td>180</td><td>Nisbatan mo‘rt, sinish ehtimoli</td></tr>
+<tr><td>Plastmassa</td><td>2.5</td><td>45</td><td>Katta deformatsiya, ezilish</td></tr>
+<tr><td>Yog‘och (tolalar bo‘ylab)</td><td>10</td><td>40</td><td>Tolalar bo‘ylab siqilish va ezilish</td></tr>
+</tbody></table></div>
+<p class="muted">Jadvaldagi qiymatlar faqat simulyatsiya uchun tanlangan taxminiy parametrlar. Haqiqiy qiymatlar po‘lat markasi, cho‘yan turi, polimer tarkibi, yog‘och turi, namligi va tolalar yo‘nalishiga bog‘liq.</p>
+</section>
+<section class="card">
+<h2>5. Tajriba natijalari jadvali</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>№</th><th>Material</th><th>F (N)</th><th>σ (MPa)</th><th>ε (%)</th><th>Δh (mm)</th><th>Holati</th></tr></thead><tbody id="rows"><tr><td colspan="7" style="text-align:center;color:#64748b">Hozircha natijalar kiritilmagan.</td></tr></tbody></table></div>
+<div class="actions no-print"><button class="secondary" id="clear">Jadvalni tozalash</button><button class="secondary" id="print">Hisobotni chop etish / PDF</button></div>
+</section>
+<section class="card">
+<h2>6. Nazorat savollari</h2><div id="quiz"></div>
+<div class="actions no-print"><button id="check">Javoblarni tekshirish</button><button class="secondary" id="retry">Qayta ishlash</button></div><div id="score" class="result"></div>
+</section>
+<section class="card">
+<h2>7. Laboratoriya ishini bajarish tartibi</h2>
+<ol><li>Po‘lat, cho‘yan, plastmassa yoki yog‘och materialidan birini tanlang.</li><li>Namunaning boshlang‘ich balandligi va ko‘ndalang kesim yuzasini belgilang.</li><li>Siquvchi kuchni bosqichma-bosqich oshiring.</li><li>Har bir bosqichda σ = F/A₀ orqali normal kuchlanishni aniqlang.</li><li>Model bo‘yicha qisqarish va nisbiy deformatsiyani kuzating.</li><li>Natijalarni jadvalga kiriting va materiallarning diagrammalarini taqqoslang.</li><li>Qaysi material mo‘rt, qaysi biri ko‘proq deformatsiyalanishini izohlang.</li></ol>
+<h3>Xulosa uchun yo‘naltiruvchi fikrlar</h3>
+<p>Siqilishga sinash materialning siquvchi yuk ta’siridagi mustahkamligi va deformatsiyalanish xususiyatlarini baholashga yordam beradi. Po‘lat odatda plastik deformatsiyalanishi, cho‘yan mo‘rt sinishi, plastmassa katta deformatsiyalanishi, yog‘och esa tolalar yo‘nalishi va namligiga sezilarli bog‘liq bo‘lishi mumkin.</p>
+<p class="muted">Xavfsizlik: haqiqiy press sinovlari faqat o‘qituvchi yoki laboratoriya mutaxassisi nazoratida, himoya to‘sig‘i va tegishli ko‘rsatmalarga rioya qilgan holda bajariladi.</p>
+</section>
+<footer>Virtual laboratoriya · Texnik mexanika · O‘quv simulyatori</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),material=$('material'),height=$('height'),side=$('side'),load=$('load'),records=[];
+const mats={
+ steel:{name:'Po‘lat',E:200000,limit:250,kind:'ductile',color:'#1769aa'},
+ cast:{name:'Cho‘yan',E:110000,limit:180,kind:'brittle',color:'#c47b13'},
+ plastic:{name:'Plastmassa',E:2500,limit:45,kind:'polymer',color:'#13845b'},
+ wood:{name:'Yog‘och (tolalar bo‘ylab)',E:10000,limit:40,kind:'wood',color:'#94643a'}
+};
+function response(m,sig){let e=sig/m.E;if(m.kind==='ductile'&&sig>m.limit)e=m.limit/m.E+(sig-m.limit)/12000;
+if(m.kind==='brittle'&&sig>m.limit)e=m.limit/m.E+(sig-m.limit)/2500;
+if(m.kind==='polymer'&&sig>m.limit)e=m.limit/m.E+(sig-m.limit)/500;
+if(m.kind==='wood'&&sig>m.limit)e=m.limit/m.E+(sig-m.limit)/1800;
+return e;}
+function state(m,sig){if(sig<=m.limit)return 'Elastik siqilish';if(m.kind==='ductile')return 'Plastik deformatsiya';if(m.kind==='brittle')return 'Mo‘rt buzilish chegarasidan yuqori';if(m.kind==='polymer')return 'Kuchli deformatsiya / ezilish';return 'Tolalar ezilishi / shikastlanish';}
+function calc(){let m=mats[material.value],h=+height.value,A=+side.value,F=+load.value,s=F/A,e=response(m,s),dh=e*h,h1=Math.max(0,h-dh),isBeyond=s>m.limit;
+$('heightOut').textContent=h+' mm';$('sideOut').textContent=A+' mm²';$('loadOut').textContent=F.toLocaleString('uz-UZ')+' N';
+$('stress').textContent=s.toFixed(1)+' MPa';$('strain').textContent=(e*100).toFixed(3)+' %';$('delta').textContent=dh.toFixed(3)+' mm';$('h1').textContent=h1.toFixed(3)+' mm';$('E').textContent=(m.E/1000).toFixed(1)+' GPa';$('limit').textContent=m.limit+' MPa';$('state').textContent=state(m,s);
+$('explain').textContent=isBeyond?'Tanlangan model chegaraviy kuchlanishidan oshdi. Bu sohada natija faqat sifat jihatidan talqin qilinadi.':'Kuchlanish modelning shartli chegaraviy qiymatidan past.';draw();
+return {name:m.name,F,s,e,dh,state:state(m,s)};}
+function curve(m,s){return response(m,s)*100;}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height,p={l:75,r:25,t:25,b:55},pw=w-p.l-p.r,ph=h-p.t-p.b,xmax=12,ymax=300;ctx.clearRect(0,0,w,h);ctx.font='14px Arial';ctx.fillStyle='#536579';ctx.strokeStyle='#e2eaf0';
+for(let x=0;x<=12;x+=2){let X=p.l+x/xmax*pw;ctx.beginPath();ctx.moveTo(X,p.t);ctx.lineTo(X,p.t+ph);ctx.stroke();ctx.fillText(x,X-5,h-25)}
+for(let y=0;y<=300;y+=50){let Y=p.t+ph-y/ymax*ph;ctx.beginPath();ctx.moveTo(p.l,Y);ctx.lineTo(p.l+pw,Y);ctx.stroke();ctx.fillText(y,p.l-42,Y+5)}
+ctx.strokeStyle='#33485c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,p.t+ph);ctx.lineTo(p.l+pw,p.t+ph);ctx.stroke();ctx.fillStyle='#26394c';ctx.font='bold 15px Arial';ctx.fillText('σ (MPa)',12,18);ctx.fillText('ε (%)',p.l+pw/2-15,h-4);
+Object.entries(mats).forEach(([key,m])=>{ctx.strokeStyle=m.color;ctx.lineWidth=key===material.value?4:2;ctx.globalAlpha=key===material.value?1:.55;ctx.beginPath();for(let i=0;i<=100;i++){let s=ymax*i/100,e=curve(m,s),X=p.l+Math.min(e,xmax)/xmax*pw,Y=p.t+ph-s/ymax*ph;if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke();ctx.globalAlpha=1;});
+let m=mats[material.value],s=+load.value/+side.value,e=curve(m,s),X=p.l+Math.min(e,xmax)/xmax*pw,Y=p.t+ph-Math.min(s,ymax)/ymax*ph;ctx.fillStyle='#d94b43';ctx.beginPath();ctx.arc(X,Y,7,0,Math.PI*2);ctx.fill();
+let legend=[['Po‘lat',mats.steel.color],['Cho‘yan',mats.cast.color],['Plastmassa',mats.plastic.color],['Yog‘och',mats.wood.color]];let lx=110;legend.forEach(([n,col])=>{ctx.fillStyle=col;ctx.fillRect(lx,8,17,4);ctx.fillStyle='#33485c';ctx.font='12px Arial';ctx.fillText(n,lx+22,15);lx+=180;});}
+function render(){let b=$('rows');b.innerHTML=records.length?records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.F.toFixed(0)}</td><td>${r.s.toFixed(1)}</td><td>${(r.e*100).toFixed(3)}</td><td>${r.dh.toFixed(3)}</td><td>${r.state}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#64748b">Hozircha natijalar kiritilmagan.</td></tr>'}
+[material,height,side,load].forEach(x=>x.addEventListener('input',calc));$('record').onclick=()=>{records.push(calc());render()};$('reset').onclick=()=>{material.value='steel';height.value=50;side.value=100;load.value=10000;calc()};$('clear').onclick=()=>{records.length=0;render()};$('print').onclick=()=>window.print();
+const qs=[
+['Siqilishda normal kuchlanish qanday aniqlanadi?',['σ = F/A₀','ε = Δh/h₀','E = σ/ε'],0],
+['Qaysi material odatda mo‘rt xususiyat ko‘rsatadi?',['Cho‘yan','Plastmassa','Rezina'],0],
+['Yog‘ochning siqilish xususiyati nimaga kuchli bog‘liq?',['Faqat rangiga','Tolalar yo‘nalishi va namligiga','Faqat massasiga'],1],
+['Plastmassalar siqilishda qanday xulq ko‘rsatishi mumkin?',['Umuman deformatsiyalanmaydi','Nisbatan katta deformatsiyalanadi','Faqat darhol sinadi'],1],
+['Siqilishdagi nisbiy deformatsiya nimani ifodalaydi?',['Uzunlikning boshlang‘ich uzunlikka nisbatan qisqarishini','Namuna massasini','Kesim yuzasini'],0]
+];
+$('quiz').innerHTML=qs.map((q,i)=>`<div class="question"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div id="f${i}" class="muted"></div></div>`).join('');
+$('check').onclick=()=>{let score=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),f=$('f'+i);if(v&&+v.value===q[2]){score++;f.textContent='To‘g‘ri';f.style.color='#13845b'}else{f.textContent='To‘g‘ri javob: '+q[1][q[2]];f.style.color='#bd4545'}});$('score').textContent=`Natija: ${score} / 5 ta to‘g‘ri javob.`};
+$('retry').onclick=()=>{document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);qs.forEach((q,i)=>$('f'+i).textContent='');$('score').textContent=''};
+calc();
+</script></body></html>

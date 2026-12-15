@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual laboratoriya — Po‘latning elastiklik moduli va Puasson koeffitsiyenti</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dbe3ec;--green:#13845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(115deg,#10243a,#1769aa);color:#fff;padding:27px max(20px,calc((100% - 1120px)/2))}
+header small{text-transform:uppercase;letter-spacing:1.3px;opacity:.8}h1{font-size:clamp(24px,4vw,35px);margin:8px 0}header p{max-width:900px;color:#e4eff8;margin:0}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 4px 18px #10243a0a;margin-bottom:18px}
+h2{font-size:19px;color:var(--navy);margin:0 0 13px}h3{font-size:16px;margin:13px 0 7px}.muted{color:var(--muted);font-size:13px}
+.control{margin:14px 0}.control label{display:flex;justify-content:space-between;gap:10px;font-weight:600}.control output{color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);margin-top:8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f2f7fb;padding:12px;border-radius:10px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:21px;color:var(--navy);font-variant-numeric:tabular-nums}
+button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:#23384d}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.machine{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:10px}.machine svg{width:100%;height:auto;display:block}
+canvas{width:100%;height:270px;border:1px solid var(--line);border-radius:10px;background:white}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:center}th{background:#f3f7fa}
+.question{padding:12px 0;border-bottom:1px solid var(--line)}.question label{display:block;margin:7px 0;font-size:14px}.result{font-weight:700;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:15px}canvas{height:235px}}
+@media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}.grid{grid-template-columns:1fr 1fr}main{max-width:none}}
+</style></head>
+<body>
+<header><small>Fan: Texnik mexanika · Materiallar qarshiligi</small>
+<h1>Mavzu: Po‘lat uchun elastiklik moduli va ko‘ndalang deformatsiya koeffitsiyentini aniqlash</h1>
+<h1>Muallif: p.f.f.d. (PhD)., Alimnazarov Olim</h1>
+<p>O‘q bo‘ylab cho‘zilish yoki siqilish natijasida yuzaga keladigan bo‘ylama va ko‘ndalang deformatsiyalarni modellashtiring, E elastiklik modulini va ν Puasson koeffitsiyentini hisoblang.</p></header>
+<main>
+<div class="grid">
+<section class="card">
+<h2>1. Tajriba qurilmasi va namuna</h2>
+<div class="machine">
+<svg viewBox="0 0 500 285" role="img" aria-label="Bo‘ylama va ko‘ndalang deformatsiyani o‘lchash sxemasi">
+<defs><linearGradient id="steel" x2="1"><stop stop-color="#9baebe"/><stop offset=".5" stop-color="#e6edf2"/><stop offset="1" stop-color="#91a5b5"/></linearGradient></defs>
+<rect x="72" y="18" width="356" height="15" rx="3" fill="#304b63"/><rect x="88" y="33" width="15" height="220" fill="url(#steel)" stroke="#8293a1"/><rect x="397" y="33" width="15" height="220" fill="url(#steel)" stroke="#8293a1"/><rect x="72" y="253" width="356" height="15" rx="3" fill="#304b63"/>
+<rect x="190" y="44" width="120" height="22" rx="3" fill="#526d83"/><rect x="214" y="66" width="72" height="20" fill="#71899c"/>
+<g id="sample"><rect x="222" y="86" width="56" height="145" rx="4" fill="url(#steel)" stroke="#526b80" stroke-width="2"/><path d="M250 95V222" stroke="#fff" stroke-width="2" opacity=".65"/></g>
+<rect x="214" y="231" width="72" height="20" fill="#71899c"/><rect x="190" y="251" width="120" height="2" fill="#526d83"/>
+<path d="M250 12V39 M243 32L250 40L257 32" stroke="#d94b43" stroke-width="3" fill="none"/><text x="265" y="18" font-size="12" fill="#bd4545">F</text>
+<path d="M212 153H185 M190 147L184 153L190 159 M288 153H315 M310 147L316 153L310 159" stroke="#1769aa" stroke-width="2" fill="none"/>
+<text x="18" y="145" font-size="12" fill="#53687b">Ko‘ndalang</text><text x="18" y="160" font-size="12" fill="#53687b">o‘lcham d</text>
+<path d="M340 88V230 M334 94L340 87L346 94 M334 224L340 231L346 224" stroke="#13845b" stroke-width="2" fill="none"/><text x="350" y="158" font-size="12" fill="#13845b">L₀</text>
+<text x="250" y="282" text-anchor="middle" font-size="11" fill="#53687b">Po‘lat namuna — sxematik ko‘rinish</text>
+</svg></div>
+<p class="muted">Kuch ta’sirida namuna bo‘ylama yo‘nalishda uzayadi, ko‘ndalang yo‘nalishda esa ingichkalashadi.</p>
+<div class="control"><label for="L">Boshlang‘ich hisobiy uzunlik L₀ <output id="Lo">100 mm</output></label><input id="L" type="range" min="50" max="200" step="10" value="100"></div>
+<div class="control"><label for="d">Boshlang‘ich diametr d₀ <output id="do">10 mm</output></label><input id="d" type="range" min="5" max="20" step="1" value="10"></div>
+<div class="control"><label for="F">Cho‘zuvchi kuch F <output id="Fo">10 000 N</output></label><input id="F" type="range" min="1000" max="30000" step="500" value="10000"></div>
+<div class="actions no-print"><button id="record">Natijani jadvalga qo‘shish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
+</section>
+<section class="card">
+<h2>2. Hisoblash natijalari</h2>
+<div class="metrics">
+<div class="metric"><span>Ko‘ndalang kesim yuzasi A₀</span><strong id="A">78.54 mm²</strong></div>
+<div class="metric"><span>Normal kuchlanish σ</span><strong id="sigma">127.3 MPa</strong></div>
+<div class="metric"><span>Bo‘ylama deformatsiya εₗ</span><strong id="el">0.0637 %</strong></div>
+<div class="metric"><span>Ko‘ndalang deformatsiya εₜ</span><strong id="et">−0.0191 %</strong></div>
+<div class="metric"><span>Elastiklik moduli E</span><strong id="E">200.0 GPa</strong></div>
+<div class="metric"><span>Puasson koeffitsiyenti ν</span><strong id="nu">0.300</strong></div>
+</div>
+<h3>Namunaning o‘lchamlari</h3>
+<p>Uzaygan uzunlik L₁: <b id="L1">100.064 mm</b></p><p>O‘zgargan diametr d₁: <b id="d1">9.9981 mm</b></p>
+<p class="muted">Modelda po‘lat uchun E = 200 GPa va ν = 0,30 qabul qilingan. Kuch elastik soha doirasida tanlangan deb qaraladi.</p>
+</section></div>
+<section class="card">
+<h2>3. Deformatsiyalarni taqqoslash</h2><canvas id="chart" width="1000" height="360"></canvas>
+<p class="muted">Grafikda kuchlanish o‘zgarganda bo‘ylama va ko‘ndalang nisbiy deformatsiyalar orasidagi bog‘lanish ko‘rsatiladi. Ko‘ndalang deformatsiya manfiy ishorali.</p></section>
+<section class="card">
+<h2>4. Asosiy formulalar</h2>
+<p><b>Ko‘ndalang kesim yuzasi:</b> A₀ = πd₀² / 4</p>
+<p><b>Normal kuchlanish:</b> σ = F / A₀</p>
+<p><b>Bo‘ylama nisbiy deformatsiya:</b> εₗ = ΔL / L₀</p>
+<p><b>Elastiklik moduli:</b> E = σ / εₗ</p>
+<p><b>Ko‘ndalang nisbiy deformatsiya:</b> εₜ = Δd / d₀</p>
+<p><b>Puasson koeffitsiyenti:</b> ν = −εₜ / εₗ</p>
+<p class="muted">Bu yerda ΔL — uzunlikning o‘zgarishi; Δd — diametrning o‘zgarishi. Deformatsiyalar formulalarda o‘lchovsiz ulushda ishlatiladi (foiz emas).</p>
+</section>
+<section class="card">
+<h2>5. Tajriba natijalari jadvali</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>№</th><th>F (N)</th><th>σ (MPa)</th><th>εₗ (%)</th><th>εₜ (%)</th><th>E (GPa)</th><th>ν</th></tr></thead><tbody id="rows"><tr><td colspan="7" style="text-align:center;color:#64748b">Natija kiritilmagan.</td></tr></tbody></table></div>
+<div class="actions no-print"><button class="secondary" id="clear">Jadvalni tozalash</button><button class="secondary" id="print">Hisobotni chop etish / PDF</button></div>
+</section>
+<section class="card">
+<h2>6. Nazorat savollari</h2><div id="quiz"></div>
+<div class="actions no-print"><button id="check">Javoblarni tekshirish</button><button class="secondary" id="retry">Qayta ishlash</button></div><div id="score" class="result"></div>
+</section>
+<section class="card">
+<h2>7. Laboratoriya ishini bajarish tartibi</h2>
+<ol><li>Po‘lat namunaning boshlang‘ich uzunligi L₀ va diametri d₀ ni belgilang.</li><li>Namuna kesim yuzasini hisoblang.</li><li>Cho‘zuvchi kuch F ni tanlang va normal kuchlanishni aniqlang.</li><li>Elastik sohada bo‘ylama deformatsiyani ΔL/L₀ orqali hisoblang.</li><li>Diametrning o‘zgarishini o‘lchab, ko‘ndalang deformatsiyani aniqlang.</li><li>E va ν qiymatlarini hisoblang, natijalarni jadvalga kiriting.</li><li>Olingan qiymatlarni po‘lat uchun ma’lumotnomaviy qiymatlar bilan taqqoslang.</li></ol>
+<h3>Xulosa</h3><p>Po‘latning elastiklik moduli materialning elastik qattiqligini, Puasson koeffitsiyenti esa bo‘ylama deformatsiya bilan ko‘ndalang deformatsiya orasidagi nisbatni tavsiflaydi. Odatdagi konstruksion po‘latlar uchun E taxminan 200 GPa, ν esa taxminan 0,27–0,30 oralig‘ida bo‘lishi mumkin.</p>
+<p class="muted">Eslatma: bu interaktiv simulyator o‘quv maqsadida ideal chiziqli-elastik modeldan foydalanadi. Haqiqiy laboratoriyada deformatsiyalar tenzometr, ekstensometr yoki boshqa o‘lchash vositalari bilan aniqlanadi.</p>
+</section>
+<footer>Virtual laboratoriya · Texnik mexanika · O‘quv simulyatori</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),L=$('L'),d=$('d'),F=$('F'),records=[];
+const E0=200000,nu0=.30;
+function calculate(){let l=+L.value,diam=+d.value,force=+F.value,A=Math.PI*diam*diam/4,sig=force/A,eps=sig/E0,et=-nu0*eps,dl=eps*l,dd=et*diam;
+$('Lo').textContent=l+' mm';$('do').textContent=diam+' mm';$('Fo').textContent=force.toLocaleString('uz-UZ')+' N';
+$('A').textContent=A.toFixed(2)+' mm²';$('sigma').textContent=sig.toFixed(1)+' MPa';$('el').textContent=(eps*100).toFixed(4)+' %';$('et').textContent=(et*100).toFixed(4)+' %';$('E').textContent=(sig/eps/1000).toFixed(1)+' GPa';$('nu').textContent=(-et/eps).toFixed(3);
+$('L1').textContent=(l+dl).toFixed(4)+' mm';$('d1').textContent=(diam+dd).toFixed(4)+' mm';
+draw();return {force,sig,el:eps*100,et:et*100,E:sig/eps/1000,nu:-et/eps};}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height,p={l:75,r:25,t:25,b:55},pw=w-p.l-p.r,ph=h-p.t-p.b;ctx.clearRect(0,0,w,h);ctx.font='14px Arial';ctx.fillStyle='#536579';ctx.strokeStyle='#e2eaf0';
+for(let x=0;x<=30;x+=5){let X=p.l+x/30*pw;ctx.beginPath();ctx.moveTo(X,p.t);ctx.lineTo(X,p.t+ph);ctx.stroke();ctx.fillText(x,X-5,h-25)}
+for(let y=-.09;y<=.091;y+=.03){let Y=p.t+ph-(y+.09)/.18*ph;ctx.beginPath();ctx.moveTo(p.l,Y);ctx.lineTo(p.l+pw,Y);ctx.stroke();ctx.fillText(y.toFixed(2),20,Y+4)}
+ctx.strokeStyle='#33485c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,p.t+ph);ctx.lineTo(p.l+pw,p.t+ph);ctx.stroke();
+ctx.fillStyle='#26394c';ctx.font='bold 15px Arial';ctx.fillText('ε (%)',p.l+pw/2-15,h-4);ctx.save();ctx.translate(18,p.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('σ (MPa)',0,0);ctx.restore();
+let maxS=+F.value/(Math.PI*(+d.value)**2/4);let xmax=maxS/E0*100*1.25||.01;let scaleX=Math.min(xmax,0.15);
+function line(sign,color){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=100;i++){let s=maxS*i/100,eps=s/E0*100,val=sign*nu0*eps;let X=p.l+eps/scaleX*pw,Y=p.t+ph-(val+.09)/.18*ph;if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke()}
+line(1,'#1769aa');line(-1,'#13845b');
+ctx.fillStyle='#1769aa';ctx.fillText('Bo‘ylama deformatsiya',w-260,30);ctx.fillStyle='#13845b';ctx.fillText('Ko‘ndalang deformatsiya',w-260,51);
+}
+function render(){let b=$('rows');b.innerHTML=records.length?records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.force.toFixed(0)}</td><td>${r.sig.toFixed(1)}</td><td>${r.el.toFixed(4)}</td><td>${r.et.toFixed(4)}</td><td>${r.E.toFixed(1)}</td><td>${r.nu.toFixed(3)}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#64748b">Natija kiritilmagan.</td></tr>'}
+[L,d,F].forEach(x=>x.addEventListener('input',calculate));
+$('record').onclick=()=>{records.push(calculate());render()};
+$('reset').onclick=()=>{L.value=100;d.value=10;F.value=10000;calculate()};
+$('clear').onclick=()=>{records.length=0;render()};
+$('print').onclick=()=>window.print();
+const questions=[
+['Elastiklik moduli E nimani tavsiflaydi?',['Materialning elastik qattiqligini','Material rangini','Namuna massasini'],0],
+['Puasson koeffitsiyenti qanday aniqlanadi?',['ν = εₗ/εₜ','ν = −εₜ/εₗ','ν = F/A'],1],
+['Cho‘zilishda odatda ko‘ndalang deformatsiya qanday ishorali?',['Musbat','Manfiy','Har doim nol'],1],
+['Po‘lat uchun elastiklik modulining odatiy qiymati qaysi?',['2 GPa','20 GPa','200 GPa'],2],
+['Deformatsiyalar formulada qanday olinadi?',['Foiz ko‘rinishida','O‘lchovsiz ulush ko‘rinishida','Faqat millimetrda'],1]
+];
+$('quiz').innerHTML=questions.map((q,i)=>`<div class="question"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div id="f${i}" class="muted"></div></div>`).join('');
+$('check').onclick=()=>{let score=0;questions.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),f=$('f'+i);if(v&&+v.value===q[2]){score++;f.textContent='To‘g‘ri';f.style.color='#13845b'}else{f.textContent='To‘g‘ri javob: '+q[1][q[2]];f.style.color='#bd4545'}});$('score').textContent=`Natija: ${score} / 5 ta to‘g‘ri javob.`};
+$('retry').onclick=()=>{document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);questions.forEach((q,i)=>$('f'+i).textContent='');$('score').textContent=''};
+calculate();
+</script></body></html>

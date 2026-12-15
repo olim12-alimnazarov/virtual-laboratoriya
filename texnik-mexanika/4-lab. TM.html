@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual laboratoriya — Buralishga sinash</title>
+<style>
+:root{--navy:#12304a;--blue:#1769aa;--cyan:#eaf5fc;--ink:#203040;--muted:#607487;--line:#d8e2ea;--bg:#f3f7fa;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102d45,#1769aa);color:white;padding:26px max(20px,calc((100% - 1180px)/2))}
+header h1{font-size:25px;margin:0 0 8px}header p{margin:0;color:#e4f1fa;max-width:900px}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #173b5510;margin-bottom:16px}
+h2{font-size:18px;color:var(--navy);margin:0 0 12px}h3{font-size:15px;color:var(--navy);margin:16px 0 8px}
+label{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin:13px 0 5px}
+input[type=range],select{width:100%;accent-color:var(--blue)}select{padding:9px;border:1px solid var(--line);border-radius:8px;background:white}
+small,.muted{color:var(--muted)}.value{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:var(--cyan);padding:12px;border-radius:10px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:19px;color:var(--navy)}
+canvas{width:100%;height:290px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e8eff5;color:var(--navy)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f0f6fa;color:var(--navy)}
+.note{background:#fff8e7;border-left:4px solid #e3a52f;padding:11px 13px;border-radius:7px}
+.formula{background:#f3f7fa;padding:10px;border-radius:8px;font-family:Georgia,serif;overflow-wrap:anywhere}
+ol,ul{padding-left:22px}footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:white}.card{box-shadow:none;break-inside:avoid}button,.actions{display:none}header{background:#12304a!important;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<h1>VIRTUAL LABORATORIYA</h1>
+<p><b>Fan: Texnik mexanika</b> · Muallif: p.f.f.d. (PhD)., Olim Alimnazarov 
+Mavzu: Po‘lat va cho‘yan namunalarini buralishga sinash. Buralish diagrammasini qurish va siljish modulini aniqlash.</p>
+</header>
+<main>
+<div class="grid">
+<aside>
+<section class="card">
+<h2>Sinov parametrlarini tanlash</h2>
+<label for="material">Namuna materiali</label>
+<select id="material"><option value="steel">Po‘lat</option><option value="cast">Cho‘yan</option></select>
+<label for="diam">Namuna diametri, d <span class="value" id="diamV">10 mm</span></label>
+<input id="diam" type="range" min="6" max="20" step="1" value="10">
+<label for="length">Ishchi uzunlik, L <span class="value" id="lengthV">500 mm</span></label>
+<input id="length" type="range" min="200" max="800" step="10" value="500">
+<label for="torque">Buralish momenti, M <span class="value" id="torqueV">5 N·m</span></label>
+<input id="torque" type="range" min="0.5" max="40" step="0.5" value="5">
+<label for="angle">Buralish burchagi, φ <span class="value" id="angleV">1.0°</span></label>
+<input id="angle" type="range" min="0.1" max="12" step="0.1" value="1">
+<div class="actions"><button id="add">O‘lchovni jadvalga qo‘shish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
+</section>
+<section class="card">
+<h2>Sinov tartibi</h2>
+<ol>
+<li>Material turini tanlang.</li><li>Namuna diametri va ishchi uzunligini belgilang.</li>
+<li>Buralish momenti va buralish burchagini kiriting.</li>
+<li>Hisoblangan kattaliklarni kuzating.</li><li>Bir necha o‘lchovni jadvalga kiriting va diagrammani tahlil qiling.</li>
+</ol>
+</section>
+</aside>
+<div>
+<section class="card">
+<h2>Hisoblangan natijalar</h2>
+<div class="metrics">
+<div class="metric"><span>Qutbiy inertsiya momenti, J</span><strong id="j">—</strong><small>mm⁴</small></div>
+<div class="metric"><span>Eng katta urinma kuchlanish, τ</span><strong id="tau">—</strong><small>MPa</small></div>
+<div class="metric"><span>Siljish moduli, G</span><strong id="g">—</strong><small>GPa</small></div>
+<div class="metric"><span>Nisbiy buralish, θ</span><strong id="theta">—</strong><small>rad/m</small></div>
+<div class="metric"><span>Buralish burchagi, φ</span><strong id="phi">—</strong><small>daraja</small></div>
+<div class="metric"><span>Materialning taxminiy G₀</span><strong id="gref">—</strong><small>GPa</small></div>
+</div>
+<p class="muted" id="interpretation"></p>
+</section>
+<section class="card">
+<h2>Buralish diagrammasi: M – φ</h2>
+<canvas id="chart" width="900" height="340"></canvas>
+<div class="actions"><button class="secondary" id="print">Chop etish / PDF</button></div>
+<small>Grafikda x o‘qi — buralish burchagi φ (°), y o‘qi — buralish momenti M (N·m). Nuqtalar kiritilgan o‘lchovlar asosida chiziladi.</small>
+</section>
+<section class="card">
+<h2>Tajriba natijalari jadvali</h2>
+<table><thead><tr><th>№</th><th>Material</th><th>M (N·m)</th><th>φ (°)</th><th>τ (MPa)</th><th>G (GPa)</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="muted">Hozircha o‘lchov kiritilmagan.</td></tr></tbody></table>
+</section>
+</div>
+</div>
+<section class="card">
+<h2>Nazariy ma’lumot va hisoblash formulalari</h2>
+<p>Buralish sinovida silindrsimon namuna o‘z o‘qi atrofida aylantiruvchi moment ta’sirida deformatsiyalanadi. Elastik sohada moment bilan buralish burchagi orasida chiziqli bog‘lanish mavjud.</p>
+<div class="formula">
+J = πd⁴/32 &nbsp; (doiraviy kesimning qutbiy inertsiya momenti)<br>
+τ<sub>max</sub> = Mr/J &nbsp; (r = d/2; M N·mm da)<br>
+G = ML/(Jφ) &nbsp; (φ radianlarda)<br>
+θ = φ/L &nbsp; (nisbiy buralish, rad/m)
+</div>
+<p><b>Birliklar:</b> M hisoblashda N·mm ga aylantiriladi; d va L — mm; J — mm⁴. τ natijasi N/mm² = MPa, G esa MPa dan GPa ga o‘tkaziladi.</p>
+<div class="note"><b>Muhim:</b> Simulyator o‘quv maqsadidagi ideal elastik modeldan foydalanadi. Po‘lat uchun G ≈ 80 GPa, cho‘yan uchun G ≈ 45 GPa qiymatlari taxminiy ma’lumotnoma qiymatlaridir. Haqiqiy qiymat namunaga, tarkibga, nuqsonlarga va sinov sharoitiga bog‘liq. Cho‘yan mo‘rt material bo‘lgani uchun uning sinish xususiyati elastik model bilan to‘liq ifodalanmaydi.</div>
+<h3>Laboratoriya ishining maqsadi</h3>
+<p>Po‘lat va cho‘yan namunalarining buralishdagi deformatsiyasini o‘rganish, M–φ diagrammasini qurish hamda elastik sohadagi siljish modulini tajriba natijalari orqali aniqlash.</p>
+<h3>Nazorat savollari</h3>
+<ol>
+<li>Buralish momenti deb nimaga aytiladi?</li>
+<li>Qutbiy inertsiya momenti J nimani ifodalaydi?</li>
+<li>Siljish moduli G ning fizik ma’nosi qanday?</li>
+<li>Po‘lat va cho‘yanning buralishdagi xatti-harakatida qanday farq bo‘lishi mumkin?</li>
+<li>Nima sababdan G ni aniqlashda buralish burchagi radianlarda olinadi?</li>
+</ol>
+</section>
+</main>
+<footer>Virtual laboratoriya · Texnik mexanika</footer>
+<script>
+const $=id=>document.getElementById(id);
+let records=[];
+function calc(){
+ const mat=$('material').value,d=+$('diam').value,L=+$('length').value,M=+$('torque').value,deg=+$('angle').value;
+ const J=Math.PI*Math.pow(d,4)/32,phi=deg*Math.PI/180,Mn=M*1000,r=d/2;
+ const tau=Mn*r/J, G=(Mn*L)/(J*phi)/1000,theta=phi/(L/1000),ref=mat==='steel'?80:45;
+ $('diamV').textContent=d+' mm';$('lengthV').textContent=L+' mm';$('torqueV').textContent=M.toFixed(1)+' N·m';$('angleV').textContent=deg.toFixed(1)+'°';
+ $('j').textContent=J.toFixed(1);$('tau').textContent=tau.toFixed(2);$('g').textContent=G.toFixed(1);$('theta').textContent=theta.toFixed(4);$('phi').textContent=deg.toFixed(1);$('gref').textContent=ref;
+ $('interpretation').textContent=(G/ref>1.25||G/ref<0.75)?'Hisoblangan G ma’lumotnoma qiymatidan sezilarli farq qilmoqda. Kiritilgan M va φ qiymatlari hamda birliklarni tekshiring.':'Hisoblangan G tanlangan material uchun berilgan taxminiy ma’lumotnoma qiymatiga nisbatan baholanadi.';
+ draw();
+ return {mat:mat==='steel'?'Po‘lat':'Cho‘yan',M,deg,tau,G};
+}
+function draw(){
+ const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const pad={l:70,r:25,t:25,b:55},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ const pts=records.length?records.map(x=>({x:x.deg,y:x.M})): [{x:+$('angle').value,y:+$('torque').value}];
+ const maxX=Math.max(2,...pts.map(p=>p.x))*1.15,maxY=Math.max(5,...pts.map(p=>p.y))*1.15;
+ ctx.strokeStyle='#dce5ec';ctx.lineWidth=1;ctx.fillStyle='#607487';ctx.font='14px Arial';
+ for(let i=0;i<=5;i++){let x=pad.l+pw*i/5,y=pad.t+ph*i/5;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();ctx.fillText((maxX*i/5).toFixed(1),x-10,h-27);ctx.fillText((maxY*(5-i)/5).toFixed(1),22,y+4);}
+ const X=v=>pad.l+v/maxX*pw,Y=v=>pad.t+ph-v/maxY*ph;
+ ctx.strokeStyle='#1769aa';ctx.lineWidth=2.5;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();
+ pts.forEach(p=>{ctx.fillStyle='#e08a24';ctx.beginPath();ctx.arc(X(p.x),Y(p.y),5,0,Math.PI*2);ctx.fill();});
+ ctx.fillStyle='#203040';ctx.font='bold 15px Arial';ctx.fillText('Buralish momenti M (N·m)',pad.l,17);ctx.fillText('Buralish burchagi φ (°)',w/2-80,h-5);
+}
+function render(){if(!records.length){$('rows').innerHTML='<tr><td colspan="6" class="muted">Hozircha o‘lchov kiritilmagan.</td></tr>';return;}
+ $('rows').innerHTML=records.map((r,i)=>`<tr><td>${i+1}</td><td>${r.mat}</td><td>${r.M.toFixed(1)}</td><td>${r.deg.toFixed(1)}</td><td>${r.tau.toFixed(2)}</td><td>${r.G.toFixed(1)}</td></tr>`).join('');}
+['material','diam','length','torque','angle'].forEach(id=>$(id).addEventListener('input',calc));
+$('add').onclick=()=>{records.push(calc());render();draw();};
+$('reset').onclick=()=>{records=[];$('material').value='steel';$('diam').value=10;$('length').value=500;$('torque').value=5;$('angle').value=1;render();calc();};
+$('print').onclick=()=>window.print();
+calc();
+</script>
+</body></html>
