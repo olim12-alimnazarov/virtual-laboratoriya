@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual laboratoriya — Ultrasonik sensor yordamida masofani aniqlash</title>
+<style>
+:root{--navy:#14243a;--blue:#1677d2;--cyan:#23b8c7;--bg:#f3f7fb;--ink:#203047;--muted:#607187;--line:#dce6f0;--green:#159568}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#10263f,#176c9e);color:white;padding:28px 22px}
+header .wrap,main{max-width:1120px;margin:auto}h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}header p{margin:0;color:#d9eaf5}
+main{padding:22px 16px 42px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 15px #1b38500b}
+h2{font-size:19px;margin:0 0 14px;color:#173653}h3{font-size:16px;margin:16px 0 8px}
+label{display:block;font-weight:600;margin:12px 0 5px}.value{float:right;color:var(--blue);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}select,button{font:inherit;border-radius:9px;padding:10px 13px;border:1px solid var(--line)}
+button{background:var(--blue);color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf2fa;color:#1c527e}button:active{transform:translateY(1px)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.scene{background:linear-gradient(#eaf7fc,#f9fcff);border:1px solid #d5eaf2;border-radius:12px;padding:14px;min-height:250px;overflow:hidden}
+.scene svg{width:100%;height:auto;display:block}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.metric div{background:#f2f7fc;border-radius:10px;padding:11px;text-align:center}
+.metric strong{display:block;font-size:21px;color:#126bb1}.metric small{color:var(--muted)}
+.formula{background:#f2f8fc;border-left:4px solid var(--cyan);padding:12px;border-radius:7px;font-size:17px;margin:10px 0}
+.note{color:var(--muted);font-size:13px}.result{font-size:26px;color:var(--green);font-weight:800}
+pre{white-space:pre-wrap;overflow:auto;background:#102238;color:#e5f2ff;padding:15px;border-radius:10px;font-size:13px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:center}th{background:#f1f6fb}
+.full{grid-column:1/-1}.pill{display:inline-block;background:#e4f4f7;color:#126778;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700}
+ul{padding-left:20px}.quiz li{margin:8px 0}.quiz button{margin:5px 5px 0 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.metric{grid-template-columns:1fr 1fr}}
+@media print{header{background:#123!important;print-color-adjust:exact}.actions,.no-print{display:none!important}body{background:white}.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Virtual laboratoriya ishi Fan: Robototexnika va STEAM</h1>
+<p>Muallif: p.f.f.d. (PhD)., dotsent Olim Alimnazarov Mavzu: Ultrasonik sensor yordamida masofani aniqlash — HC-SR04 va Arduino UNO</p>
+</div></header>
+<main>
+<div class="grid">
+<section class="card">
+<h2>1. Tajriba parametrlarini sozlash</h2>
+<label>Obyektgacha masofa <span class="value" id="distLabel">50 sm</span></label>
+<input id="distance" type="range" min="2" max="400" value="50">
+<label>O‘lchashdagi shovqin (xatolik) <span class="value" id="noiseLabel">0.0 sm</span></label>
+<input id="noise" type="range" min="0" max="3" step=".1" value="0">
+<label>Ovoz tezligi</label>
+<select id="speed"><option value="343">Havo, 20°C — 343 m/s</option><option value="331">Havo, 0°C — 331 m/s</option><option value="349">Havo, 30°C — 349 m/s</option></select>
+<div class="actions no-print">
+<button id="measure">O‘lchash</button><button class="secondary" id="auto">Avtomatik o‘lchash: o‘chiq</button><button class="secondary" id="reset">Qayta boshlash</button>
+</div>
+<p class="note">Masofani slayder orqali o‘zgartiring. “O‘lchash” tugmasi Echo impulsining vaqtini hisoblab, natijani yangilaydi.</p>
+</section>
+<section class="card">
+<h2>2. Sensorning ishlash animatsiyasi</h2>
+<div class="scene">
+<svg viewBox="0 0 600 230" role="img" aria-label="HC-SR04 sensoridan obyektga ultratovush impulsi borishi va qaytishi">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#17a5c4"/></marker></defs>
+<rect x="22" y="76" width="112" height="76" rx="10" fill="#1b344e"/>
+<circle cx="62" cy="113" r="23" fill="#b8d4e4" stroke="#4b7895" stroke-width="5"/><circle cx="106" cy="113" r="23" fill="#b8d4e4" stroke="#4b7895" stroke-width="5"/>
+<text x="78" y="174" text-anchor="middle" font-size="13" fill="#243c54">HC-SR04</text>
+<g id="waves" fill="none" stroke="#16a6c3" stroke-width="3" opacity=".9">
+<path d="M145 80 Q180 114 145 148"/><path d="M165 63 Q220 114 165 165"/>
+<path d="M190 48 Q260 114 190 180"/>
+</g>
+<line id="beam" x1="150" y1="114" x2="510" y2="114" stroke="#17a5c4" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arr)"/>
+<g id="target" transform="translate(500 0)"><rect x="-10" y="52" width="22" height="124" rx="3" fill="#e59a39"/><path d="M-10 62h22M-10 78h22M-10 94h22M-10 110h22M-10 126h22M-10 142h22M-10 158h22" stroke="#fff0d5" stroke-width="3"/></g>
+<text x="325" y="94" text-anchor="middle" font-size="13" fill="#176b91" id="waveText">Ultratovush impulsi</text>
+<text x="325" y="143" text-anchor="middle" font-size="14" font-weight="bold" fill="#173653" id="distanceSvg">50 sm</text>
+<text x="300" y="214" text-anchor="middle" font-size="12" fill="#607187">Impuls obyektga boradi va qaytadi</text>
+</svg>
+</div>
+<div class="metric">
+<div><strong id="timeOut">2.92</strong><small>Echo vaqti (ms)</small></div>
+<div><strong id="distanceOut">50.0</strong><small>Hisoblangan masofa (sm)</small></div>
+<div><strong id="errorOut">0.0</strong><small>Xatolik (sm)</small></div>
+</div>
+</section>
+<section class="card">
+<h2>3. Hisoblash prinsipi</h2>
+<p>HC-SR04 sensorining TRIG piniga qisqa impuls beriladi. Sensor ultratovush yuboradi. To‘lqin obyektga urilib qaytgach, ECHO pinidagi impuls davomiyligi o‘lchanadi.</p>
+<div class="formula">s = (v × t) / 2</div>
+<p>Bu yerda:</p><ul><li><b>s</b> — obyektgacha masofa;</li><li><b>v</b> — tovush tezligi (m/s);</li><li><b>t</b> — borib-qaytish vaqti (s).</li></ul>
+<div class="formula">s (sm) = t (µs) × 0.0343 / 2</div>
+<p class="note">2 ga bo‘linishining sababi: ultratovush obyektgacha borib, yana sensorga qaytadi.</p>
+</section>
+<section class="card">
+<h2>4. Ulanish sxemasi</h2>
+<div class="scene" style="min-height:210px">
+<svg viewBox="0 0 600 220">
+<rect x="20" y="32" width="220" height="150" rx="12" fill="#176c9e"/><text x="130" y="55" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Arduino UNO</text>
+<rect x="360" y="65" width="210" height="90" rx="10" fill="#263e55"/><text x="465" y="91" text-anchor="middle" fill="white" font-size="16" font-weight="bold">HC-SR04</text>
+<g fill="white" font-size="12"><text x="36" y="83">5V</text><text x="36" y="108">GND</text><text x="36" y="133">D9</text><text x="36" y="158">D10</text><text x="522" y="111">VCC</text><text x="522" y="128">TRIG</text><text x="522" y="145">ECHO</text></g>
+<g stroke-width="3" fill="none"><path d="M70 80H310V105H360" stroke="#e34c4c"/><path d="M70 105H325V155H360" stroke="#333"/><path d="M70 132H290V128H360" stroke="#e6a12d"/><path d="M70 157H275V145H360" stroke="#23a6ce"/></g>
+<text x="300" y="204" text-anchor="middle" fill="#52677b" font-size="12">5V→VCC | GND→GND | D9→TRIG | D10→ECHO</text>
+</svg></div>
+<p class="note">Ulanish: VCC–5V, GND–GND, TRIG–D9, ECHO–D10.</p>
+</section>
+<section class="card full">
+<h2>5. Tajriba natijalari jadvali</h2>
+<div class="actions no-print"><button id="addRow">Natijani jadvalga qo‘shish</button><button class="secondary" id="clearRows">Jadvalni tozalash</button></div>
+<table><thead><tr><th>№</th><th>Berilgan masofa (sm)</th><th>Echo vaqti (ms)</th><th>O‘lchangan masofa (sm)</th><th>Xatolik (sm)</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="note">Hozircha natija yo‘q. O‘lchab, jadvalga qo‘shing.</td></tr></tbody></table>
+</section>
+<section class="card full">
+<h2>6. Arduino dasturi</h2>
+<pre id="code">const int trigPin = 9;
+const int echoPin = 10;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+}
+
+void loop() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long davomiylik = pulseIn(echoPin, HIGH);
+  float masofa = davomiylik * 0.0343 / 2;
+
+  Serial.print("Masofa: ");
+  Serial.print(masofa);
+  Serial.println(" sm");
+  delay(300);
+}</pre>
+<div class="actions no-print"><button class="secondary" id="copy">Kodni nusxalash</button><button class="secondary" onclick="window.print()">Chop etish / PDF</button></div>
+</section>
+<section class="card full">
+<h2>7. Nazorat savollari</h2>
+<ol class="quiz">
+<li>HC-SR04 sensorida TRIG pinining vazifasi nima?</li>
+<li>ECHO pinidagi impuls davomiyligi nimani bildiradi?</li>
+<li>Masofa formulasida nima sababdan 2 ga bo‘linadi?</li>
+<li>Harorat o‘zgarishi ultratovush orqali masofa o‘lchashga qanday ta’sir qiladi?</li>
+<li>Sensorning amaliy o‘lchash diapazoni taxminan qancha?</li>
+</ol>
+<p class="note">Xulosa: tajribada berilgan masofa va sensor hisoblagan masofani taqqoslang, o‘lchash xatoligini izohlang.</p>
+</section>
+</div>
+<p class="note" style="margin-top:16px">Eslatma: bu interaktiv o‘quv simulyatsiyasi bo‘lib, haqiqiy HC-SR04 qurilmasidan olingan o‘lchov emas. Real natijaga harorat, obyekt yuzasi, burchak va tashqi shovqin ta’sir qiladi.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let autoTimer=null, rows=0, current={d:50,t:2.92,m:50,e:0};
+function calc(){
+ const d=+$('distance').value, noise=+$('noise').value, v=+$('speed').value;
+ const trueTime=(2*d/100)/v*1000;
+ const measured=d+(noise===0?0:(Math.random()*2-1)*noise);
+ const time=(2*measured/100)/v*1000;
+ const m=(time*1000*(v/1000000)*100)/2; // cm
+ current={d,t:time,m,e:Math.abs(m-d)};
+ $('distLabel').textContent=d+' sm';$('noiseLabel').textContent=noise.toFixed(1)+' sm';
+ $('timeOut').textContent=time.toFixed(2);$('distanceOut').textContent=m.toFixed(1);$('errorOut').textContent=current.e.toFixed(1);
+ $('distanceSvg').textContent=d+' sm';
+ const x=150+Math.min(350,d/400*350);$('target').setAttribute('transform',`translate(${x} 0)`);
+ $('beam').setAttribute('x2',x-12);
+}
+function measure(){calc();$('waveText').textContent='Impuls yuborildi ↔ qaytdi';$('waves').style.opacity=1;setTimeout(()=>$('waves').style.opacity=.45,450)}
+$('distance').addEventListener('input',calc);$('noise').addEventListener('input',calc);$('speed').addEventListener('change',calc);
+$('measure').onclick=measure;
+$('auto').onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto').textContent='Avtomatik o‘lchash: o‘chiq'}else{measure();autoTimer=setInterval(measure,1000);$('auto').textContent='Avtomatik o‘lchash: yoqilgan'}};
+$('reset').onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null}$('distance').value=50;$('noise').value=0;$('speed').value=343;$('auto').textContent='Avtomatik o‘lchash: o‘chiq';calc()};
+$('addRow').onclick=()=>{if(rows===0)$('rows').innerHTML='';rows++;let tr=document.createElement('tr');[rows,current.d.toFixed(1),current.t.toFixed(2),current.m.toFixed(1),current.e.toFixed(1)].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});$('rows').appendChild(tr)};
+$('clearRows').onclick=()=>{rows=0;$('rows').innerHTML='<tr><td colspan="5" class="note">Jadval tozalandi.</td></tr>'};
+$('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent).then(()=>$('copy').textContent='Nusxalandi').catch(()=>alert('Kodni belgilab, Ctrl+C orqali nusxalang.'))};
+calc();
+</script>
+</body></html>

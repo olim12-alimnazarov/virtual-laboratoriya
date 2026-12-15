@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual laboratoriya — Tuproq namligi asosida avtomatik sug‘orish</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:#203047;font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#17334b,#187c76);color:white;padding:27px 20px}header>div,main{max-width:1120px;margin:auto}
+h1{font-size:clamp(23px,4vw,33px);margin:0 0 7px}header p{margin:0;color:#d9f0ed}
+main{padding:20px 15px 42px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.card{background:white;border:1px solid #dce6f0;border-radius:14px;padding:17px;box-shadow:0 4px 14px #17334b0b}
+h2{font-size:19px;color:#173e50;margin:0 0 13px}h3{font-size:16px;margin:15px 0 7px}
+label{display:block;font-weight:600;margin:12px 0 5px}.val{float:right;color:#147f79}
+input[type=range]{width:100%;accent-color:#16877d}select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #dce6f0}
+button{background:#16877d;color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf4f3;color:#17665f}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.scene{background:linear-gradient(#eaf7fb,#f6fbf7);border:1px solid #d8e9e7;border-radius:11px;padding:10px;overflow:hidden}
+svg{width:100%;height:auto;display:block}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metrics div{background:#f1f7f6;border-radius:9px;padding:10px;text-align:center}.metrics strong{display:block;font-size:20px;color:#14766f}.metrics small{color:#607187}
+.full{grid-column:1/-1}.status{font-weight:800;padding:8px 12px;border-radius:8px;display:inline-block}.dry{color:#a94b25;background:#fff0e8}.wet{color:#087653;background:#e6f7ee}
+.formula{background:#f1f8f7;border-left:4px solid #28a99c;padding:10px 12px;border-radius:6px;font-size:16px}
+.note{font-size:13px;color:#607187}pre{white-space:pre-wrap;background:#10283a;color:#e5f2ff;padding:14px;border-radius:9px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #dce6f0;text-align:center}th{background:#f1f6fb}
+li{margin:6px 0}.meter{height:14px;border-radius:20px;background:#e5edf0;overflow:hidden;margin:8px 0}.meter span{height:100%;display:block;width:50%;background:#26a58e;transition:width .3s}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}}
+@media print{header{background:#175!important;print-color-adjust:exact}.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div><h1>Virtual laboratoriya ishi Fan: Robototexnika va STEAM</h1><p>Muallif: p.f.f.d. (PhD)., dotsent Olim Alimnazarov Mavzu: Tuproq namligi sensoridan foydalanib avtomatik sug‘orish modelini yaratish</p></div></header>
+<main><div class="grid">
+<section class="card">
+<h2>1. Tajriba parametrlarini sozlash</h2>
+<label>Tuproq namligi <span class="val" id="moistLabel">25%</span></label>
+<input type="range" id="moisture" min="0" max="100" value="25">
+<label>Sug‘orishni ishga tushirish chegarasi <span class="val" id="thresholdLabel">30%</span></label>
+<input type="range" id="threshold" min="10" max="80" value="30">
+<label>Sug‘orish davomiyligi</label>
+<select id="duration"><option value="3">3 soniya (tezkor model)</option><option value="5" selected>5 soniya</option><option value="10">10 soniya</option></select>
+<div class="actions no-print"><button id="start">Avtomatik boshqaruvni yoqish</button><button class="secondary" id="water">Qo‘lda sug‘orish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
+<p class="note">Namlik chegaradan past bo‘lsa, boshqaruv tizimi nasosni ishga tushiradi. Namlik chegaraga yetganda nasos o‘chadi.</p>
+</section>
+<section class="card">
+<h2>2. Avtomatik sug‘orish simulyatsiyasi</h2>
+<div class="scene">
+<svg viewBox="0 0 620 300" aria-label="Namlik sensori, tuproq, o‘simlik va nasos bilan sug‘orish modeli">
+<defs><linearGradient id="soil" x2="0" y2="1"><stop stop-color="#9b7048"/><stop offset="1" stop-color="#63452e"/></linearGradient></defs>
+<rect x="15" y="180" width="590" height="100" rx="10" fill="url(#soil)"/>
+<path d="M15 190 Q80 176 145 190T275 190T405 190T535 190T605 190" fill="none" stroke="#b88c5d" stroke-width="5"/>
+<g id="plant" transform="translate(300 0)">
+<path d="M0 190V90" stroke="#318b52" stroke-width="8" stroke-linecap="round"/>
+<path d="M0 125 Q-60 65 -105 103 Q-67 151 0 132" fill="#4aa65c" stroke="#277d46" stroke-width="2"/>
+<path d="M0 105 Q45 42 103 67 Q82 121 0 115" fill="#5ab76a" stroke="#277d46" stroke-width="2"/>
+<path d="M0 91 Q-28 46 -5 25 Q28 51 0 91" fill="#4a9e58" stroke="#277d46" stroke-width="2"/>
+</g>
+<rect x="115" y="95" width="18" height="108" rx="5" fill="#4b6477" stroke="#20394d" stroke-width="2"/>
+<path d="M124 98V190" stroke="#d8e9f0" stroke-width="3" stroke-dasharray="4 5"/>
+<text x="123" y="82" text-anchor="middle" font-size="12" fill="#344f63">Namlik sensori</text>
+<g transform="translate(450 55)">
+<rect x="0" y="30" width="100" height="60" rx="9" fill="#16877d"/><circle cx="28" cy="60" r="15" fill="#d8f2ee"/><path d="M28 48v24m-12-12h24" stroke="#16877d" stroke-width="4"/>
+<text x="50" y="108" text-anchor="middle" font-size="12" fill="#285e58">Suv nasosi</text>
+<path d="M50 30V4H-20V45" stroke="#269cc1" stroke-width="5" fill="none"/>
+</g>
+<g id="waterDrops" opacity="0">
+<path d="M270 150 Q250 170 270 181 Q290 170 270 150M300 142 Q280 162 300 173 Q320 162 300 142M330 150 Q310 170 330 181 Q350 170 330 150" fill="#35b9e7"/>
+</g>
+<text x="310" y="265" text-anchor="middle" fill="#fff1dc" font-size="13">Tuproq qatlami</text>
+</svg></div>
+<div style="margin-top:10px"><span id="status" class="status dry">TUPROQ QURUQ — NASOS O‘CHIQ</span></div>
+<div class="meter"><span id="meterFill"></span></div>
+<div class="metrics">
+<div><strong id="moistOut">25%</strong><small>Joriy namlik</small></div>
+<div><strong id="pumpOut">O‘CHIQ</strong><small>Nasos holati</small></div>
+<div><strong id="relayOut">OFF</strong><small>Rele holati</small></div>
+</div>
+</section>
+<section class="card">
+<h2>3. Ishlash prinsipi va hisoblash</h2>
+<p>Tuproq namligi sensori tuproqdagi namlik darajasiga mos elektr signal hosil qiladi. Arduino analog kirish orqali signalni o‘qiydi va belgilangan chegara bilan taqqoslaydi. Zarur bo‘lsa, rele orqali suv nasosini yoqadi.</p>
+<div class="formula">Agar namlik (%) &lt; chegaraviy qiymat → NASOS = ON</div>
+<div class="formula">Agar namlik (%) ≥ chegaraviy qiymat → NASOS = OFF</div>
+<p>Arduino ADC qiymati 0–1023 oralig‘ida bo‘ladi. Kalibrlashdan so‘ng uni namlik foiziga aylantirish mumkin.</p>
+<p class="note">Amaliy qurilmada quruq va nam tuproq uchun sensor ko‘rsatkichlarini alohida o‘lchab, kalibrlash zarur. Sensor turiga qarab ADC qiymatining yo‘nalishi farq qilishi mumkin.</p>
+</section>
+<section class="card">
+<h2>4. Arduino UNO bilan ulanish sxemasi</h2>
+<div class="scene">
+<svg viewBox="0 0 620 245">
+<rect x="15" y="25" width="195" height="165" rx="12" fill="#176c9e"/><text x="112" y="49" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Arduino UNO</text>
+<rect x="260" y="43" width="145" height="95" rx="10" fill="#526a7d"/><text x="332" y="67" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Tuproq sensori</text>
+<rect x="450" y="43" width="150" height="95" rx="10" fill="#16877d"/><text x="525" y="67" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Rele moduli</text>
+<g fill="white" font-size="12"><text x="30" y="83">5V</text><text x="30" y="110">GND</text><text x="30" y="140">A0</text><text x="30" y="169">D7</text><text x="275" y="92">VCC</text><text x="275" y="113">GND</text><text x="275" y="132">AO</text><text x="465" y="92">VCC / GND</text><text x="465" y="117">IN</text></g>
+<g stroke-width="3" fill="none"><path d="M65 79H235V88H260" stroke="#e34c4c"/><path d="M65 106H245V110H260" stroke="#333"/><path d="M65 136H225V132H260" stroke="#e6a12d"/><path d="M65 166H430V117H450" stroke="#23a6ce"/><path d="M65 79H435V90H450" stroke="#e34c4c" stroke-dasharray="4 4"/></g>
+<text x="310" y="220" text-anchor="middle" fill="#52677b" font-size="12">Sensor AO→A0 | Sensor VCC→5V | GND→GND | Rele IN→D7</text>
+</svg></div>
+<p class="note">Nasos rele kontaktlari orqali tashqi quvvat manbaiga ulanadi. Nasosni Arduino pinidan bevosita quvvatlantirmang. Tarmoq kuchlanishida ishlashda elektr xavfsizligiga rioya qiling.</p>
+</section>
+<section class="card full">
+<h2>5. Tajriba natijalari jadvali</h2>
+<div class="actions no-print"><button id="add">Natijani jadvalga qo‘shish</button><button class="secondary" id="clear">Jadvalni tozalash</button></div>
+<table><thead><tr><th>№</th><th>Tuproq namligi (%)</th><th>Chegara (%)</th><th>Nasos holati</th><th>Rele holati</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="note">Tajriba natijalari hali kiritilmagan.</td></tr></tbody></table>
+</section>
+<section class="card full">
+<h2>6. Arduino dastur kodi</h2>
+<pre id="code">const int sensorPin = A0;
+const int relayPin = 7;
+const int chegara = 30;
+
+// Ko‘p rele modullarida LOW — rele yoqilgan holat.
+// Sensor qiymatlarini o‘z qurilmangizga mos kalibrlang.
+void setup() {
+  Serial.begin(9600);
+  pinMode(relayPin, OUTPUT);
+  digitalWrite(relayPin, HIGH); // rele o‘chiq
+}
+
+void loop() {
+  int adc = analogRead(sensorPin);
+
+  // Misol uchun: ADC 1023 — quruq,
+  // ADC 300 — nam deb qabul qilingan.
+  int namlik = map(adc, 1023, 300, 0, 100);
+  namlik = constrain(namlik, 0, 100);
+
+  if (namlik < chegara) {
+    digitalWrite(relayPin, LOW);  // nasos ON
+  } else {
+    digitalWrite(relayPin, HIGH); // nasos OFF
+  }
+
+  Serial.print("Namlik: ");
+  Serial.print(namlik);
+  Serial.println("%");
+  delay(500);
+}</pre>
+<div class="actions no-print"><button class="secondary" id="copy">Kodni nusxalash</button><button class="secondary" onclick="window.print()">Chop etish / PDF</button></div>
+<p class="note">Koddagi ADC kalibrlash qiymatlari namuna sifatida berilgan. Rele modulingiz faol LOW yoki faol HIGH ekanini tekshiring.</p>
+</section>
+<section class="card full">
+<h2>7. Nazorat savollari</h2>
+<ol><li>Tuproq namligi sensori qanday kattalikni elektr signaliga aylantiradi?</li><li>Arduino analog kirishining qiymat diapazoni qanday?</li><li>Namlik chegaraviy qiymatdan past bo‘lsa, tizim qanday qaror qabul qiladi?</li><li>Rele modulining vazifasi nimadan iborat?</li><li>Nima uchun sensorni quruq va nam tuproqda kalibrlash kerak?</li><li>Nasosni Arduino piniga bevosita ulash nima uchun tavsiya etilmaydi?</li></ol>
+<p class="note">Xulosa: turli namlik qiymatlarida nasosning yoqilish/o‘chish holatini kuzating. Chegaraviy qiymatni o‘zgartirib, avtomatik sug‘orish algoritmining ishlashini tahlil qiling.</p>
+</section></div>
+<p class="note" style="margin-top:15px">Eslatma: bu mustaqil ishlaydigan o‘quv simulyatsiyasi. Undagi namlik foizi va sug‘orish jarayoni shartli modeldir; haqiqiy sensor ko‘rsatkichlari tuproq turi, sensor modeli va kalibrlashga bog‘liq.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let pump=false, enabled=false, interval=null, rows=0, wateringLeft=0;
+function render(){
+ const m=+$('moisture').value,t=+$('threshold').value;
+ $('moistLabel').textContent=m+'%';$('thresholdLabel').textContent=t+'%';$('moistOut').textContent=m+'%';
+ $('meterFill').style.width=m+'%';
+ $('meterFill').style.background=m<t?'#d8874a':'#26a58e';
+ const should=m<t;
+ pump=enabled && should;
+ $('pumpOut').textContent=pump?'YOQILGAN':'O‘CHIQ';
+ $('relayOut').textContent=pump?'ON':'OFF';
+ $('status').textContent=should?'TUPROQ QURUQ — '+(enabled?'NASOS ISHLAYAPTI':'NASOS O‘CHIQ'):'NAMLIK YETARLI — NASOS O‘CHIQ';
+ $('status').className='status '+(should?'dry':'wet');
+ $('waterDrops').setAttribute('opacity',pump?'1':'0');
+}
+function addWater(){
+ const m=+$('moisture').value;
+ if(m<100){$('moisture').value=Math.min(100,m+Math.max(3,Math.round((100-m)*.12)));render();}
+}
+$('moisture').oninput=render;$('threshold').oninput=render;
+$('start').onclick=()=>{
+ enabled=!enabled;
+ $('start').textContent=enabled?'Avtomatik boshqaruvni o‘chirish':'Avtomatik boshqaruvni yoqish';
+ if(interval){clearInterval(interval);interval=null;}
+ if(enabled) interval=setInterval(()=>{if(+$('moisture').value<+$('threshold').value){addWater();}else{render();}},1000);
+ render();
+};
+$('water').onclick=()=>{addWater();};
+$('reset').onclick=()=>{enabled=false;if(interval)clearInterval(interval);interval=null;$('moisture').value=25;$('threshold').value=30;$('duration').value=5;$('start').textContent='Avtomatik boshqaruvni yoqish';render();};
+$('add').onclick=()=>{if(rows===0)$('rows').innerHTML='';rows++;let m=+$('moisture').value,t=+$('threshold').value,active=enabled&&m<t;let tr=document.createElement('tr');[rows,m,t,active?'YOQILGAN':'O‘CHIQ',active?'ON':'OFF'].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});$('rows').appendChild(tr)};
+$('clear').onclick=()=>{rows=0;$('rows').innerHTML='<tr><td colspan="5" class="note">Jadval tozalandi.</td></tr>'};
+$('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent).then(()=>$('copy').textContent='Nusxalandi').catch(()=>alert('Kodni belgilang va Ctrl+C orqali nusxalang.'))};
+render();
+</script></body></html>

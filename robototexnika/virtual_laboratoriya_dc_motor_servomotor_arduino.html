@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual laboratoriya — DC motor va servomotorni Arduino bilan boshqarish </title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:#203047;font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#14243a,#176c9e);color:#fff;padding:27px 20px}header>div,main{max-width:1120px;margin:auto}
+h1{font-size:clamp(23px,4vw,33px);margin:0 0 7px}header p{margin:0;color:#dcebf5}
+main{padding:20px 15px 42px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.card{background:#fff;border:1px solid #dce6f0;border-radius:14px;padding:17px;box-shadow:0 4px 14px #17334b0b}
+h2{font-size:19px;color:#173653;margin:0 0 13px}h3{font-size:16px;margin:15px 0 7px}
+label{display:block;font-weight:600;margin:12px 0 5px}.val{float:right;color:#1677d2}
+input[type=range]{width:100%;accent-color:#1677d2}select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #dce6f0}
+button{background:#1677d2;color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf2fa;color:#20557e}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.scene{background:#edf7fc;border:1px solid #d6eaf2;border-radius:11px;padding:10px;overflow:hidden}
+svg{width:100%;height:auto;display:block}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metrics div{background:#f1f6fb;border-radius:9px;padding:10px;text-align:center}.metrics strong{display:block;font-size:20px;color:#126bb1}.metrics small{color:#607187}
+.full{grid-column:1/-1}.note{font-size:13px;color:#607187}.status{font-weight:800;padding:7px 11px;border-radius:8px;display:inline-block;background:#e5f7ef;color:#087b52}
+pre{white-space:pre-wrap;background:#102238;color:#e5f2ff;padding:14px;border-radius:9px;overflow:auto;font-size:13px}
+.formula{background:#f2f8fc;border-left:4px solid #23b8c7;padding:10px 12px;border-radius:6px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #dce6f0;text-align:center}th{background:#f1f6fb}
+li{margin:6px 0}.motor-controls{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}.motor-controls{grid-template-columns:1fr}}
+@media print{header{background:#123!important;print-color-adjust:exact}.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div><h1>Virtual laboratoriya ishi Fan: Robototexnika va STEAM</h1><p>Muallif: p.f.f.d. (PhD)., dotsent Olim Alimnazarov Mavzu: DC motor va servomotorlarni Arduino yordamida boshqarish</p></div></header>
+<main><div class="grid">
+<section class="card">
+<h2>1. DC motor boshqaruvi</h2>
+<label>Aylanish tezligi (PWM) <span class="val" id="speedLabel">70%</span></label>
+<input type="range" id="speed" min="0" max="100" value="70">
+<label>Aylanish yo‘nalishi</label>
+<select id="direction"><option value="forward">Oldinga (soat mili bo‘yicha)</option><option value="reverse">Teskari (soat miliga qarshi)</option></select>
+<div class="actions no-print"><button id="motorToggle">Motorni ishga tushirish</button><button class="secondary" id="motorStop">To‘xtatish</button></div>
+<div class="scene" style="margin-top:13px">
+<svg viewBox="0 0 520 220" aria-label="DC motor animatsiyasi">
+<rect x="65" y="60" width="210" height="100" rx="18" fill="#315a78" stroke="#193c58" stroke-width="4"/>
+<rect x="80" y="75" width="180" height="70" rx="12" fill="#4d7997"/>
+<path d="M275 92H325V128H275" fill="#9baebd" stroke="#526a7d" stroke-width="3"/>
+<rect x="325" y="103" width="115" height="14" rx="5" fill="#8b9aa6"/>
+<g id="rotor" transform="translate(385 110)">
+<circle r="45" fill="#e9f0f5" stroke="#617c90" stroke-width="5"/>
+<g id="rotorBlades" stroke="#176c9e" stroke-width="8" stroke-linecap="round"><path d="M0 -34V34M-34 0H34"/></g>
+<circle r="9" fill="#176c9e"/>
+</g>
+<text x="170" y="185" text-anchor="middle" fill="#284c66" font-size="14">DC MOTOR</text>
+<text x="385" y="185" text-anchor="middle" fill="#284c66" font-size="13" id="rotorText">0 ayl/min</text>
+</svg>
+</div>
+<div class="metrics"><div><strong id="rpm">0</strong><small>Shartli ayl/min</small></div><div><strong id="pwm">179</strong><small>PWM qiymati (0–255)</small></div><div><strong id="motorState">O‘CHIQ</strong><small>Motor holati</small></div></div>
+</section>
+<section class="card">
+<h2>2. Servomotor boshqaruvi</h2>
+<label>Servo burchagi <span class="val" id="angleLabel">90°</span></label>
+<input type="range" id="angle" min="0" max="180" value="90">
+<div class="actions no-print"><button class="secondary" id="servo0">0°</button><button class="secondary" id="servo90">90°</button><button class="secondary" id="servo180">180°</button></div>
+<div class="scene" style="margin-top:13px">
+<svg viewBox="0 0 520 220" aria-label="Servomotor va uning buriluvchi richagi">
+<rect x="145" y="105" width="230" height="85" rx="14" fill="#245d82" stroke="#153d5a" stroke-width="4"/>
+<rect x="175" y="120" width="170" height="55" rx="8" fill="#3d789e"/>
+<circle cx="260" cy="105" r="28" fill="#dce7ee" stroke="#516d81" stroke-width="4"/>
+<g id="servoArm" transform="translate(260 105) rotate(0)">
+<rect x="-7" y="-82" width="14" height="82" rx="6" fill="#e7a33d" stroke="#a96b1a" stroke-width="2"/>
+<circle cy="-70" r="7" fill="#fff0cc"/>
+</g>
+<circle cx="260" cy="105" r="8" fill="#526a7d"/>
+<path d="M260 22 A83 83 0 0 1 343 105" fill="none" stroke="#8bb3c7" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="260" y="207" text-anchor="middle" fill="#284c66" font-size="14">SERVO MOTOR — <tspan id="servoSvgAngle">90°</tspan></text>
+</svg>
+</div>
+<div class="metrics"><div><strong id="servoAngleOut">90°</strong><small>O‘rnatilgan burchak</small></div><div><strong>0–180°</strong><small>Odatdagi ish diapazoni</small></div><div><strong id="servoState">O‘RTA</strong><small>Servo holati</small></div></div>
+</section>
+<section class="card">
+<h2>3. DC motorning ishlash prinsipi</h2>
+<p>DC motor elektr energiyasini mexanik aylanishga aylantiradi. Tezlikni PWM (impuls kengligi modulyatsiyasi) orqali, yo‘nalishni esa motor drayveridagi kirish signallari orqali boshqarish mumkin.</p>
+<div class="formula">PWM = (tezlik % × 255) / 100</div>
+<p>Arduino UNO da analogWrite() funksiyasi 0–255 qiymat oralig‘ida PWM signal beradi. L298N yoki boshqa mos drayver motorni boshqaradi.</p>
+<p class="note">Motorni Arduino raqamli piniga bevosita ulamang. Tashqi quvvat manbai va motor drayveridan foydalaning.</p>
+</section>
+<section class="card">
+<h2>4. Servomotorning ishlash prinsipi</h2>
+<p>Servomotor boshqaruv impulsining davomiyligiga qarab valini belgilangan burchakka buradi. Arduino Servo kutubxonasi orqali odatda 0° dan 180° gacha boshqariladi.</p>
+<div class="formula">servo.write(burchak);</div>
+<p>Servomotor pozitsiyani ushlab turish uchun ichki qayta aloqa tizimidan foydalanadi. Kichik servolar odatda alohida 5V quvvat manbaini talab qilishi mumkin.</p>
+<p class="note">Servo mexanik chegarasini majburlab oshirmang; aniq burchak diapazoni modelga bog‘liq.</p>
+</section>
+<section class="card full">
+<h2>5. Ulanish sxemasi</h2>
+<div class="scene">
+<svg viewBox="0 0 760 260">
+<rect x="15" y="30" width="190" height="190" rx="12" fill="#176c9e"/><text x="110" y="55" text-anchor="middle" fill="white" font-size="17" font-weight="bold">Arduino UNO</text>
+<rect x="300" y="35" width="190" height="100" rx="10" fill="#536c7e"/><text x="395" y="60" text-anchor="middle" fill="white" font-size="16">L298N drayver</text>
+<rect x="560" y="35" width="180" height="100" rx="10" fill="#315f7d"/><text x="650" y="60" text-anchor="middle" fill="white" font-size="16">DC MOTOR</text>
+<rect x="560" y="160" width="180" height="75" rx="10" fill="#16877d"/><text x="650" y="187" text-anchor="middle" fill="white" font-size="16">SERVO</text>
+<g fill="white" font-size="13"><text x="30" y="88">D5 (PWM)</text><text x="30" y="115">D8, D9</text><text x="30" y="145">D6 (Servo)</text><text x="30" y="175">GND</text><text x="315" y="91">ENA, IN1, IN2</text><text x="575" y="91">OUT1, OUT2</text><text x="575" y="214">Signal, 5V, GND</text></g>
+<g fill="none" stroke-width="3"><path d="M105 84H250V80H300" stroke="#e7a33d"/><path d="M105 112H270V105H300" stroke="#23b8c7"/><path d="M105 142H520V205H560" stroke="#a55bd4"/><path d="M105 174H280V245H530V225H560" stroke="#333"/><path d="M490 85H560" stroke="#e34c4c"/></g>
+<text x="380" y="255" text-anchor="middle" font-size="12" fill="#52677b">GND umumiy bo‘lishi shart; motor va servo quvvati talabga mos alohida manbadan berilishi mumkin.</text>
+</svg></div>
+<p class="note">Namuna pinlari: L298N ENA→D5 (PWM), IN1→D8, IN2→D9; servo signal→D6. L298N va servo GND Arduino GND bilan umumiy ulanadi.</p>
+</section>
+<section class="card full">
+<h2>6. Arduino dastur kodi</h2>
+<pre id="code">#include &lt;Servo.h&gt;
+
+const int ENA = 5;   // L298N PWM tezlik pini
+const int IN1 = 8;
+const int IN2 = 9;
+const int servoPin = 6;
+
+Servo myServo;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  myServo.attach(servoPin);
+}
+
+void loop() {
+  // DC motor: oldinga, 70% tezlik
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  analogWrite(ENA, 179); // 0–255
+
+  // Servomotorni 0 dan 180 gradusgacha burish
+  for (int angle = 0; angle <= 180; angle += 2) {
+    myServo.write(angle);
+    delay(20);
+  }
+  for (int angle = 180; angle >= 0; angle -= 2) {
+    myServo.write(angle);
+    delay(20);
+  }
+}</pre>
+<div class="actions no-print"><button class="secondary" id="copy">Kodni nusxalash</button><button class="secondary" onclick="window.print()">Chop etish / PDF</button></div>
+<p class="note">Bu kod namuna: DC motorni bir yo‘nalishda aylantiradi va servoni 0–180° oralig‘ida harakatlantiradi. Amaliy tajribada motor tezligi va servo burchagini mustaqil boshqarish uchun kodni o‘zgartiring.</p>
+</section>
+<section class="card full">
+<h2>7. Tajriba natijalari jadvali</h2>
+<div class="actions no-print"><button id="addRow">Joriy holatni jadvalga qo‘shish</button><button class="secondary" id="clearRows">Jadvalni tozalash</button></div>
+<table><thead><tr><th>№</th><th>DC tezlik (%)</th><th>Yo‘nalish</th><th>Motor holati</th><th>Servo burchagi</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="note">Natija kiritilmagan.</td></tr></tbody></table>
+</section>
+<section class="card full">
+<h2>8. Nazorat savollari</h2>
+<ol><li>DC motor qanday energiya o‘zgartirishni amalga oshiradi?</li><li>PWM signali yordamida motor tezligi qanday boshqariladi?</li><li>L298N drayverining ENA, IN1 va IN2 pinlari qanday vazifani bajaradi?</li><li>Servomotor oddiy DC motordan nimasi bilan farq qiladi?</li><li>Arduino Servo kutubxonasidagi write() funksiyasi nima vazifani bajaradi?</li><li>Nima uchun motor va servomotor quvvatini to‘g‘ri tanlash muhim?</li></ol>
+<p class="note">Xulosa: DC motor tezligi va aylanish yo‘nalishini o‘zgartiring, servomotorni turli burchaklarga burib, ikkala aktuatorning ishlash farqini tahlil qiling.</p>
+</section></div>
+<p class="note" style="margin-top:15px">Eslatma: bu offline o‘quv simulyatsiyasi. Aylanish tezligi shartli qiymat bilan ifodalangan; haqiqiy RPM motor modeli, yuklama va quvvat kuchlanishiga bog‘liq. Servo burchagi vizual tarzda modellashtiriladi.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let motorOn=false,angle=90,rot=0,anim=null,rows=0;
+function renderMotor(){
+ const s=+$('speed').value,dir=$('direction').value;
+ $('speedLabel').textContent=s+'%';$('pwm').textContent=Math.round(s*255/100);
+ const rpm=motorOn?Math.round(s*30):0;
+ $('rpm').textContent=rpm;$('motorState').textContent=motorOn&&s>0?'YOQIQ':'O‘CHIQ';
+ $('rotorText').textContent=rpm+' ayl/min';
+ if(motorOn&&s>0){rot+= (dir==='forward'?1:-1)*Math.max(1,s/20);$('rotorBlades').setAttribute('transform',`rotate(${rot})`);}
+}
+function renderServo(){
+ angle=+$('angle').value;$('angleLabel').textContent=angle+'°';$('servoAngleOut').textContent=angle+'°';$('servoSvgAngle').textContent=angle+'°';
+ $('servoArm').setAttribute('transform',`translate(260 105) rotate(${angle-90})`);
+ $('servoState').textContent=angle<60?'CHAP TOMON':angle>120?'O‘NG TOMON':'O‘RTA HOLAT';
+}
+$('speed').oninput=renderMotor;$('direction').onchange=renderMotor;
+$('motorToggle').onclick=()=>{motorOn=!motorOn;$('motorToggle').textContent=motorOn?'Motorni to‘xtatish':'Motorni ishga tushirish';renderMotor();};
+$('motorStop').onclick=()=>{motorOn=false;$('motorToggle').textContent='Motorni ishga tushirish';renderMotor();};
+$('angle').oninput=renderServo;
+$('servo0').onclick=()=>{$('angle').value=0;renderServo()};
+$('servo90').onclick=()=>{$('angle').value=90;renderServo()};
+$('servo180').onclick=()=>{$('angle').value=180;renderServo()};
+$('addRow').onclick=()=>{if(rows===0)$('rows').innerHTML='';rows++;let tr=document.createElement('tr');[rows,$('speed').value,$('direction').value==='forward'?'Oldinga':'Teskari',motorOn?'YOQIQ':'O‘CHIQ',angle+'°'].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});$('rows').appendChild(tr)};
+$('clearRows').onclick=()=>{rows=0;$('rows').innerHTML='<tr><td colspan="5" class="note">Jadval tozalandi.</td></tr>'};
+$('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent).then(()=>$('copy').textContent='Nusxalandi').catch(()=>alert('Kodni belgilang va Ctrl+C orqali nusxalang.'))};
+setInterval(()=>{if(motorOn)renderMotor()},80);renderMotor();renderServo();
+</script></body></html>

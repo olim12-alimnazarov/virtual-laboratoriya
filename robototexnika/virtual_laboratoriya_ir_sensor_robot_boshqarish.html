@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual laboratoriya — IR sensor va robot harakati</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:#203047;font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#14243a,#176c9e);color:#fff;padding:26px 20px}header>div,main{max-width:1100px;margin:auto}
+h1{font-size:clamp(23px,4vw,33px);margin:0 0 6px}header p{margin:0;color:#dcebf5}
+main{padding:20px 15px 40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.card{background:#fff;border:1px solid #dce6f0;border-radius:14px;padding:17px;box-shadow:0 4px 14px #17334b0b}
+h2{font-size:19px;color:#173653;margin:0 0 13px}h3{font-size:16px;margin:15px 0 7px}
+label{display:block;font-weight:600;margin:11px 0 5px}.val{float:right;color:#1677d2}
+input[type=range]{width:100%;accent-color:#1677d2}select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #dce6f0}
+button{background:#1677d2;color:white;border:0;font-weight:700;cursor:pointer}button.secondary{background:#eaf2fa;color:#20557e}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.scene{background:#edf7fc;border:1px solid #d6eaf2;border-radius:11px;padding:10px;overflow:hidden}
+svg{width:100%;height:auto;display:block}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metrics div{background:#f1f6fb;border-radius:9px;padding:10px;text-align:center}.metrics strong{display:block;font-size:19px;color:#126bb1}.metrics small{color:#607187}
+.status{font-weight:800;font-size:18px;padding:8px 12px;border-radius:8px;background:#edf3f8;display:inline-block}
+.status.go{color:#087b52;background:#e5f7ef}.status.stop{color:#b13b32;background:#fff0ee}
+.full{grid-column:1/-1}.formula{background:#f2f8fc;border-left:4px solid #23b8c7;padding:10px 12px;border-radius:6px;font-size:17px}
+.note{font-size:13px;color:#607187}pre{white-space:pre-wrap;background:#102238;color:#e5f2ff;padding:14px;border-radius:9px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #dce6f0;text-align:center}th{background:#f1f6fb}
+li{margin:6px 0}@media(max-width:740px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}}
+@media print{header{background:#123!important;print-color-adjust:exact}.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div><h1>Virtual laboratoriya ishi Fan: Robototexnika va STEAM</h1><p>Muallif: Olim Alimnazarov Mavzu: IR sensor yordamida obyektni aniqlash va robot harakatini boshqarish</p></div></header>
+<main><div class="grid">
+<section class="card">
+<h2>1. Tajriba parametrlarini sozlash</h2>
+<label>Obyektning sensorga nisbatan holati <span class="val" id="distLabel">15 sm</span></label>
+<input type="range" id="distance" min="2" max="40" value="15">
+<label>IR sensor sezgirligi <span class="val" id="sensLabel">20 sm</span></label>
+<input type="range" id="sensitivity" min="5" max="35" value="20">
+<label>Robot boshqaruv rejimi</label>
+<select id="mode"><option value="avoid">To‘siqdan qochish</option><option value="stop">To‘siqda to‘xtash</option><option value="follow">Obyektga yaqinlashish</option></select>
+<div class="actions no-print"><button id="start">Ishga tushirish</button><button class="secondary" id="step">Bir qadam bajarish</button><button class="secondary" id="reset">Qayta boshlash</button></div>
+<p class="note">Slayderlar orqali obyekt joylashuvi va sensor sezgirligini o‘zgartiring. Robot rejimga qarab harakat qiladi.</p>
+</section>
+<section class="card">
+<h2>2. Robot harakatining simulyatsiyasi</h2>
+<div class="scene">
+<svg viewBox="0 0 620 300" aria-label="IR sensorli robotning to‘siqqa nisbatan harakati">
+<defs><pattern id="floor" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#dceaf1" stroke-width="1"/></pattern></defs>
+<rect width="620" height="300" rx="8" fill="url(#floor)"/>
+<rect x="535" y="42" width="38" height="210" rx="5" fill="#d98b35"/><path d="M535 62h38m-38 25h38m-38 25h38m-38 25h38m-38 25h38m-38 25h38m-38 25h38" stroke="#ffe4bc" stroke-width="4"/>
+<text x="554" y="27" text-anchor="middle" font-size="13" fill="#8a581e">TO‘SIQ</text>
+<g id="robot" transform="translate(115 150)">
+<rect x="-46" y="-30" width="92" height="60" rx="15" fill="#176c9e" stroke="#0c456d" stroke-width="3"/>
+<circle cx="-28" cy="-32" r="12" fill="#263746"/><circle cx="28" cy="-32" r="12" fill="#263746"/>
+<circle cx="-28" cy="32" r="12" fill="#263746"/><circle cx="28" cy="32" r="12" fill="#263746"/>
+<rect x="36" y="-10" width="14" height="20" rx="4" fill="#253d55"/>
+<circle cx="52" cy="0" r="6" fill="#e5f7ff"/>
+<path d="M48 -7L62 -14M48 7L62 14" stroke="#23b8c7" stroke-width="2"/>
+<text x="0" y="5" text-anchor="middle" fill="white" font-size="13" font-weight="bold">ROBOT</text>
+</g>
+<path id="beam" d="M175 150H530" stroke="#e5a52c" stroke-width="3" stroke-dasharray="7 7"/>
+<path id="beam2" d="M175 150L525 85" stroke="#e5a52c" stroke-width="2" stroke-dasharray="5 7" opacity=".4"/>
+<text x="345" y="132" text-anchor="middle" font-size="13" fill="#93651e" id="beamText">IR nuri</text>
+<text x="310" y="280" text-anchor="middle" font-size="12" fill="#607187">Robotning old qismidagi IR sensor to‘siqni aniqlaydi</text>
+</svg></div>
+<div style="margin-top:10px"><span id="status" class="status stop">TO‘SIQ ANIQLANDI</span></div>
+<div class="metrics">
+<div><strong id="detect">ANIQLANDI</strong><small>IR sensor holati</small></div>
+<div><strong id="action">TO‘XTASH</strong><small>Robot buyrug‘i</small></div>
+<div><strong id="position">15 sm</strong><small>Obyektgacha masofa</small></div>
+</div>
+</section>
+<section class="card">
+<h2>3. IR sensorning ishlash prinsipi</h2>
+<p>Infraqizil (IR) sensor infraqizil nurni obyekt tomonga yuboradi va undan qaytgan nurni qabul qiluvchi fotodiod yoki fototranzistor yordamida sezadi. Qaytgan signal belgilangan chegaradan oshsa, obyekt mavjud deb aniqlanadi.</p>
+<div class="formula">Agar obyekt signali chegaradan oshsa → DETECT = 1</div>
+<p>IR modullarining ko‘pchiligida raqamli chiqish faol holatda LOW (0) bo‘ladi. Moduldagi potensiometr aniqlash chegarasini sozlaydi.</p>
+<p class="note">Muhim: oddiy IR to‘siq sensori masofani aniq o‘lchamaydi; u sozlangan chegarada obyekt bor-yo‘qligini aniqlaydi. Simulyatordagi masofa qiymati tajriba uchun kiritiladigan shartli parametrdir.</p>
+</section>
+<section class="card">
+<h2>4. Arduino UNO bilan ulanish</h2>
+<div class="scene">
+<svg viewBox="0 0 600 225">
+<rect x="18" y="28" width="220" height="155" rx="12" fill="#176c9e"/><text x="128" y="53" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Arduino UNO</text>
+<rect x="370" y="63" width="200" height="95" rx="10" fill="#263e55"/><text x="470" y="88" text-anchor="middle" fill="white" font-size="15" font-weight="bold">IR SENSOR</text>
+<g fill="white" font-size="12"><text x="34" y="86">5V</text><text x="34" y="115">GND</text><text x="34" y="145">D2</text><text x="526" y="111">VCC</text><text x="526" y="132">GND</text><text x="526" y="151">OUT</text></g>
+<g stroke-width="3" fill="none"><path d="M65 82H300V105H370" stroke="#e34c4c"/><path d="M65 111H320V132H370" stroke="#333"/><path d="M65 141H340V151H370" stroke="#e6a12d"/></g>
+<text x="300" y="207" text-anchor="middle" fill="#52677b" font-size="12">5V→VCC | GND→GND | OUT→D2</text>
+</svg></div>
+<p class="note">Robotning motor drayveri (masalan, L298N) alohida quvvatlanadi. Arduino GND va motor drayveri GND umumiy ulanadi.</p>
+</section>
+<section class="card full">
+<h2>5. Robotni boshqarish algoritmi</h2>
+<ol><li>Arduino IR sensor chiqishini o‘qiydi.</li><li>Obyekt aniqlansa, tanlangan rejimga muvofiq qaror qabul qiladi.</li><li>“To‘siqdan qochish” rejimida robot to‘xtaydi, orqaga yuradi va buriladi.</li><li>“To‘siqda to‘xtash” rejimida motorlar to‘xtatiladi.</li><li>“Obyektga yaqinlashish” rejimida obyekt aniqlanmaguncha robot oldinga harakatlanadi.</li></ol>
+<table><thead><tr><th>Sensor holati</th><th>To‘siqdan qochish</th><th>To‘xtash</th><th>Yaqinlashish</th></tr></thead><tbody>
+<tr><td>Obyekt aniqlanmadi</td><td>Oldinga</td><td>Oldinga</td><td>Oldinga</td></tr>
+<tr><td>Obyekt aniqlandi</td><td>Orqaga va burilish</td><td>To‘xtash</td><td>To‘xtash</td></tr></tbody></table>
+</section>
+<section class="card full">
+<h2>6. Arduino dastur kodi</h2>
+<pre id="code">const int irPin = 2;
+const int IN1 = 8;
+const int IN2 = 9;
+const int IN3 = 10;
+const int IN4 = 11;
+
+void setup() {
+  pinMode(irPin, INPUT);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  Serial.begin(9600);
+}
+
+void oldinga() {
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+void toxtash() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+}
+void orqaga() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+}
+void chapga() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+
+void loop() {
+  int signal = digitalRead(irPin);
+  // Ko‘p IR modullarida LOW — obyekt aniqlandi
+  if (signal == LOW) {
+    toxtash();
+    delay(250);
+    orqaga(); delay(400);
+    chapga(); delay(450);
+    toxtash();
+  } else {
+    oldinga();
+  }
+}</pre>
+<div class="actions no-print"><button class="secondary" id="copy">Kodni nusxalash</button><button class="secondary" onclick="window.print()">Chop etish / PDF</button></div>
+<p class="note">Kod L298N drayverining IN1–IN4 kirishlari uchun namunaviy. Motor quvvatini Arduino 5V pinidan olmang. IR modulining chiqish mantiqini o‘z modul hujjatidan tekshiring.</p>
+</section>
+<section class="card full">
+<h2>7. Nazorat savollari</h2>
+<ol><li>IR sensor qanday fizik hodisa asosida ishlaydi?</li><li>IR sensorning VCC, GND va OUT pinlari qanday vazifani bajaradi?</li><li>Nima uchun IR sensor obyektgacha bo‘lgan masofani aniq o‘lchamaydi?</li><li>Obyekt aniqlanganda robotning harakatini qanday boshqarish mumkin?</li><li>IR sensor va ultrasonik sensorning farqi nimada?</li></ol>
+<p class="note">Xulosa: sensorning aniqlash chegarasini o‘zgartirib, robotning uch xil boshqaruv rejimini sinab ko‘ring. Har bir holatda robotning qarorini taqqoslang.</p>
+</section>
+</div>
+<p class="note" style="margin-top:15px">Eslatma: bu mustaqil ishlaydigan o‘quv simulyatsiyasi. Haqiqiy IR modulining sezgirligi obyekt rangi, yuzasi, yorug‘lik va sensor burchagiga bog‘liq. Robot harakatlari bu yerda virtual tarzda ko‘rsatiladi.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let x=15, running=false, timer=null, turn=0;
+function detected(){return +$('distance').value <= +$('sensitivity').value}
+function render(){
+ const d=+$('distance').value,s=+$('sensitivity').value,hit=detected(),mode=$('mode').value;
+ $('distLabel').textContent=d+' sm';$('sensLabel').textContent=s+' sm';$('position').textContent=d+' sm';
+ $('detect').textContent=hit?'ANIQLANDI':'ANIQLANMADI';
+ $('status').textContent=hit?'TO‘SIQ ANIQLANDI':'YO‘L OCHIQ';
+ $('status').className='status '+(hit?'stop':'go');
+ $('beam').setAttribute('stroke',hit?'#e34c4c':'#e5a52c');
+ $('beamText').textContent=hit?'Qaytgan IR signal':'IR nuri';
+ let action='OLDINGA',tx=115;
+ if(mode==='stop' && hit){action='TO‘XTASH';}
+ else if(mode==='avoid' && hit){action='ORQAGA / BURILISH';tx=75+turn%2*18;}
+ else if(mode==='follow' && hit){action='TO‘XTASH';}
+ else {action=mode==='follow'?'OBYEKTGA YAQINLASHISH':'OLDINGA';}
+ $('action').textContent=action;
+ if(running && !hit){x=Math.min(470,x+5);tx=x;}
+ else if(running && hit && mode==='avoid'){x=Math.max(70,x-3);tx=x;}
+ else if(running){tx=x;}
+ $('robot').setAttribute('transform',`translate(${tx} 150)`);
+ $('beam').setAttribute('x1',tx+60);
+}
+function tick(){render();if(detected() && $('mode').value==='avoid')turn++;}
+$('distance').oninput=render;$('sensitivity').oninput=render;$('mode').onchange=render;
+$('start').onclick=()=>{running=!running;$('start').textContent=running?'To‘xtatish':'Ishga tushirish';if(timer){clearInterval(timer);timer=null;}if(running)timer=setInterval(tick,350);else render();};
+$('step').onclick=()=>{tick();};
+$('reset').onclick=()=>{running=false;if(timer)clearInterval(timer);timer=null;x=115;turn=0;$('distance').value=15;$('sensitivity').value=20;$('mode').value='avoid';$('start').textContent='Ishga tushirish';render();};
+$('copy').onclick=()=>{navigator.clipboard?.writeText($('code').textContent).then(()=>$('copy').textContent='Nusxalandi').catch(()=>alert('Kodni belgilang va Ctrl+C tugmalarini bosing.'))};
+render();
+</script></body></html>

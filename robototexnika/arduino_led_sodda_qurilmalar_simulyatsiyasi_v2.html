@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arduino LED va elektron qurilmalar — interaktiv simulyator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#203244;font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#102c43,#1769aa);color:white;padding:24px max(18px,calc((100% - 1150px)/2))}
+h1{margin:0 0 6px;font-size:25px}header p{margin:0;color:#e1eff8}main{max-width:1150px;margin:22px auto;padding:0 16px}
+.layout{display:grid;grid-template-columns:310px 1fr;gap:16px}.card{background:#fff;border:1px solid #d9e2ea;border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 3px 12px #183b5510}
+h2{font-size:18px;color:#153650;margin:0 0 12px}label{display:flex;justify-content:space-between;font-weight:bold;margin:12px 0 5px}.v{color:#1769aa}
+select,input{width:100%}select{padding:9px;border:1px solid #cbd7e1;border-radius:8px;background:white}input[type=range]{accent-color:#1769aa}
+button{border:0;border-radius:8px;padding:10px 13px;background:#1769aa;color:white;font-weight:bold;cursor:pointer}button.alt{background:#e7eef4;color:#153650}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.screen{background:#eaf2f7;border:1px solid #d2e0e9;border-radius:12px;padding:14px}
+.stage{position:relative;height:340px;background:linear-gradient(#f9fcfe,#edf4f8);border:1px solid #d6e1e8;border-radius:10px;overflow:hidden}
+.board{position:absolute;left:4%;top:19%;width:35%;height:62%;background:#16835e;border:5px solid #0c6548;border-radius:18px;color:white;padding:12px}
+.board .brand{font-size:21px;font-weight:bold;text-align:center;margin:5px}.chip{background:#17384a;border-radius:5px;margin:17px auto;width:55%;height:60px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.pinrow{display:flex;justify-content:space-around;font-size:10px;margin-top:10px}.pin{background:#dce8ed;color:#17384a;padding:3px 4px;border-radius:3px}
+.wire{position:absolute;left:38%;top:40%;width:21%;height:4px;background:#d99b32;transform:rotate(-4deg)}
+.resistor{position:absolute;left:57%;top:36%;width:10%;height:22px;background:#d9bd8b;border:2px solid #876b42;border-radius:5px;text-align:center;font-size:11px;padding-top:1px}
+.led{position:absolute;left:75%;top:30%;width:62px;height:62px;border-radius:50%;background:#aebbc4;border:4px solid #667985;box-shadow:inset 0 -8px 0 #84939c;transition:.12s}
+.led.on{background:#ffe45b;border-color:#c79c20;box-shadow:0 0 18px 8px #ffe45b,0 0 55px 20px #ffe45b88,inset 0 -8px 0 #e4bd30}
+.ledlabel{position:absolute;left:74%;top:51%;font-weight:bold}.ground{position:absolute;left:39%;top:75%;height:4px;width:37%;background:#34495a}.status{margin-top:12px;padding:10px;border-radius:8px;background:#e9f4fb;color:#153650;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#eaf4fb;padding:10px;border-radius:9px}.stat small{display:block;color:#63788a}.stat b{font-size:18px;color:#153650}
+pre{white-space:pre-wrap;background:#10283b;color:#e5f3fc;padding:14px;border-radius:9px;overflow:auto}
+.note{background:#fff8e8;border-left:4px solid #e0a02b;padding:10px 12px;border-radius:7px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stage{height:280px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media print{button{display:none}header{print-color-adjust:exact}}
+</style></head><body>
+<header><h1>VIRTUAL LABORATORIYA Fan: ROBOTOTEXNIKA VA STEAM</h1><p>Muallif: p.f.f.d. (PhD)., dotsent Olim Alimnazarov Mavzu: LED, tugma va buzzer qurilmalarini boshqarish — jonli interaktiv simulyatsiya</p></header>
+<main><div class="layout">
+<aside>
+<div class="card"><h2>Simulyatsiya sozlamalari</h2>
+<label for="mode">Tajriba turi</label><select id="mode"><option value="blink">LEDni miltillatish</option><option value="pwm">LED yorqinligini o‘zgartirish (PWM)</option><option value="button">Tugma orqali LED boshqarish</option><option value="buzzer">Buzzer ovoz signali</option></select>
+<label for="pin">Arduino pini <span class="v" id="pinval">D9</span></label><select id="pin"><option>3</option><option>5</option><option selected>9</option><option>10</option><option>11</option><option>13</option></select>
+<div id="brightBox"><label for="bright">Yorqinlik <span class="v" id="brightval">70%</span></label><input id="bright" type="range" min="0" max="100" value="70"></div>
+<div id="speedBox"><label for="speed">Miltillash davri <span class="v" id="speedval">1.0 s</span></label><input id="speed" type="range" min=".2" max="2" step=".1" value="1"></div>
+<div id="freqBox"><label for="freq">Buzzer chastotasi <span class="v" id="freqval">1000 Hz</span></label><input id="freq" type="range" min="200" max="2500" step="50" value="1000"></div>
+<div class="buttons"><button id="run">▶ Ishga tushirish</button><button class="alt" id="halt">■ To‘xtatish</button><button class="alt" id="reset">Qayta sozlash</button></div>
+<div class="status" id="status">Tayyor. Tajribani boshlash uchun “Ishga tushirish”ni bosing.</div></div>
+<div class="card"><h2>Ulanish va topshiriq</h2><p id="task">LEDni belgilangan vaqt oralig‘ida yoqib-o‘chiring.</p><ul id="wiring"><li>D9 → 220 Ω rezistor → LED anod (+).</li><li>LED katodi (−) → GND.</li></ul><div class="note">LED bilan ketma-ket 220–330 Ω tok cheklovchi rezistor ishlating.</div></div>
+</aside>
+<div>
+<div class="card"><h2>Jonli elektron sxema</h2><div class="screen"><div class="stage">
+<div class="board"><div class="brand">ARDUINO UNO</div><div class="chip">ATmega328P<br>MIKROKONTROLLER</div><div class="pinrow"><span class="pin">D3</span><span class="pin">D5</span><span class="pin" id="activepin">D9</span><span class="pin">D10</span><span class="pin">D11</span><span class="pin">D13</span></div><div style="font-size:11px;margin-top:13px">USB · POWER · GND</div></div>
+<div class="wire"></div><div class="resistor">220 Ω</div><div class="led" id="led"></div><div class="ledlabel" id="deviceLabel">LED</div><div class="ground"></div>
+</div></div><p style="color:#64798a;font-size:13px">Simulyatsiyani ishga tushirganda LED real vaqt rejimida yonib-o‘chadi yoki yorqinligi o‘zgaradi. Tugma tajribasida LED ustiga bosing.</p></div>
+<div class="card"><h2>Jarayon ko‘rsatkichlari</h2><div class="stats">
+<div class="stat"><small>Plata</small><b>Arduino UNO</b></div><div class="stat"><small>Chiqish pini</small><b id="pinout">D9</b></div><div class="stat"><small>Chiqish kuchlanishi</small><b id="voltage">0.0 V</b></div><div class="stat"><small>LED holati</small><b id="state">O‘CHIQ</b></div><div class="stat"><small>PWM qiymati</small><b id="pwm">0 / 255</b></div><div class="stat"><small>Taxminiy tok</small><b id="amps">0 mA</b></div></div></div>
+<div class="card"><h2>Arduino dastur kodi</h2><pre id="code"></pre><button class="alt" id="copy">Kodni nusxalash</button></div>
+</div></div>
+<div class="card"><h2>Laboratoriya maqsadi va STEAM integratsiyasi</h2><p>Arduino UNO ning raqamli va PWM chiqishlari orqali LED, tugma va buzzer qurilmalarini boshqarish, elektr sxemasi va algoritm o‘rtasidagi bog‘liqlikni tushunish.</p><ol><li>Tajriba turini tanlang va sozlamalarni belgilang.</li><li>“Ishga tushirish” tugmasini bosing.</li><li>LEDning yonishi, o‘chishi yoki yorqinlik o‘zgarishini kuzating.</li><li>Tugma tajribasida sxemadagi LEDga bosib, holatni o‘zgartiring.</li><li>Dastur kodini o‘rganib, xulosa yozing.</li></ol><p><b>STEAM:</b> Science — elektr toki; Technology — Arduino; Engineering — sxema yig‘ish; Art — yorug‘lik/ovoz effektlari; Mathematics — vaqt, chastota, foiz va PWM hisoblari.</p><h3>Nazorat savollari</h3><ol><li>digitalWrite() buyrug‘i nima vazifani bajaradi?</li><li>PWM yordamida LED yorqinligi qanday boshqariladi?</li><li>LED zanjiriga rezistor nima uchun ulanadi?</li><li>digitalRead() qaysi holatlarda ishlatiladi?</li><li>tone() buyrug‘i nima vazifani bajaradi?</li></ol></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let running=false,phase=false,pressed=false,timer=null;
+function m(){return $('mode').value}
+function setLed(on){$('led').classList.toggle('on',!!on)}
+function refreshCode(){
+let p=$('pin').value,b=Math.round(+$('bright').value*2.55),f=$('freq').value,s=Math.round(+$('speed').value*500);
+let code={
+blink:`const int ledPin=${p};\nvoid setup(){ pinMode(ledPin,OUTPUT); }\nvoid loop(){\n digitalWrite(ledPin,HIGH); delay(${s});\n digitalWrite(ledPin,LOW); delay(${s});\n}`,
+pwm:`const int ledPin=${p};\nvoid setup(){ pinMode(ledPin,OUTPUT); }\nvoid loop(){ analogWrite(ledPin,${b}); // PWM: 0–255\n}`,
+button:`const int ledPin=${p}; const int buttonPin=2;\nvoid setup(){ pinMode(ledPin,OUTPUT); pinMode(buttonPin,INPUT_PULLUP); }\nvoid loop(){\n if(digitalRead(buttonPin)==LOW) digitalWrite(ledPin,HIGH);\n else digitalWrite(ledPin,LOW);\n}`,
+buzzer:`const int buzzerPin=${p};\nvoid setup(){ pinMode(buzzerPin,OUTPUT); }\nvoid loop(){ tone(buzzerPin,${f}); delay(500); noTone(buzzerPin); delay(500); }`
+};$('code').textContent=code[m()];
+}
+function update(){
+let mode=m(),on=false,pwm=0;
+if(mode==='blink')on=running&&phase;
+if(mode==='pwm'){pwm=+$('bright').value*2.55;on=running&&pwm>0;}
+if(mode==='button')on=running&&pressed;
+if(mode==='buzzer')on=running&&phase;
+if(mode!=='pwm')pwm=on?255:0;
+setLed(on);$('state').textContent=mode==='buzzer'?(on?'SIGNAL':'TINCH'):on?'YONIQ':'O‘CHIQ';
+$('voltage').textContent=(pwm/255*5).toFixed(1)+' V';$('pwm').textContent=Math.round(pwm)+' / 255';
+$('amps').textContent=(on?Math.max(0,(pwm/255*5-2)/220*1000):0).toFixed(1)+' mA';
+$('pinout').textContent='D'+$('pin').value;$('pinval').textContent='D'+$('pin').value;$('activepin').textContent='D'+$('pin').value;
+$('brightval').textContent=$('bright').value+'%';$('speedval').textContent=(+$('speed').value).toFixed(1)+' s';$('freqval').textContent=$('freq').value+' Hz';
+}
+function stop(){running=false;if(timer)clearInterval(timer);timer=null;phase=false;update();}
+function start(){stop();running=true;phase=true;if(m()==='blink'||m()==='buzzer'){timer=setInterval(()=>{phase=!phase;update()},m()==='blink'?+$('speed').value*500:500)}update();$('status').textContent='Simulyatsiya ishlayapti.';}
+function configure(){
+stop();let mode=m();$('brightBox').style.display=mode==='pwm'?'block':'none';$('speedBox').style.display=mode==='blink'?'block':'none';$('freqBox').style.display=mode==='buzzer'?'block':'none';
+$('deviceLabel').textContent=mode==='buzzer'?'BUZZER':'LED';
+let task={blink:'LEDni belgilangan vaqt oralig‘ida yoqib-o‘chiring.',pwm:'Yorqinlik foizini o‘zgartirib, LED yorug‘ligini boshqaring.',button:'Simulyatsiyani ishga tushiring va LED ustiga bosib tugma holatini o‘zgartiring.',buzzer:'Chastotani o‘zgartirib, buzzer signalini kuzating.'};
+$('task').textContent=task[mode];
+let wire={blink:`<li>D${$('pin').value} → 220 Ω → LED anod (+).</li><li>LED katodi (−) → GND.</li>`,pwm:`<li>PWM pin D${$('pin').value} → 220 Ω → LED anod (+).</li><li>LED katodi (−) → GND.</li>`,button:`<li>LED: D${$('pin').value} → 220 Ω → LED → GND.</li><li>Tugma: D2 va GND orasida; INPUT_PULLUP.</li>`,buzzer:`<li>Buzzer (+) → D${$('pin').value}; buzzer (−) → GND.</li>`};
+$('wiring').innerHTML=wire[mode];refreshCode();update();$('status').textContent='Tajriba sozlandi. Ishga tushirishga tayyor.';
+}
+$('run').onclick=start;$('halt').onclick=()=>{stop();$('status').textContent='Simulyatsiya to‘xtatildi.'};
+$('reset').onclick=()=>{$('mode').value='blink';$('pin').value='9';$('bright').value=70;$('speed').value=1;$('freq').value=1000;pressed=false;configure();};
+['mode','pin','bright','speed','freq'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='mode'||id==='pin')configure();else{refreshCode();update();}}));
+$('led').addEventListener('click',()=>{if(m()==='button'&&running){pressed=!pressed;$('status').textContent=pressed?'Tugma bosildi — LED yondi.':'Tugma qo‘yib yuborildi — LED o‘chdi.';update();}});
+$('copy').onclick=()=>{let t=$('code').textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>$('status').textContent='Kod nusxalandi.').catch(()=>alert(t));}else{alert(t)}};
+configure();
+</script></body></html>
